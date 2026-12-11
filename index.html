@@ -1360,7 +1360,7 @@
         <button class="tab" role="tab" id="tab-building" data-tab="꼬마빌딩·통건물" aria-selected="false" aria-controls="listing-results" tabindex="-1">꼬마빌딩·통건물</button>
         <button class="tab" role="tab" id="tab-store" data-tab="상가" aria-selected="false" aria-controls="listing-results" tabindex="-1">상가<span class="tab-count">1</span></button>
         <button class="tab" role="tab" id="tab-office" data-tab="오피스" aria-selected="false" aria-controls="listing-results" tabindex="-1">오피스</button>
-        <button class="tab" role="tab" id="tab-land" data-tab="토지" aria-selected="false" aria-controls="listing-results" tabindex="-1">토지</button>
+        <button class="tab" role="tab" id="tab-land" data-tab="토지" aria-selected="false" aria-controls="listing-results" tabindex="-1">토지<span class="tab-count">1</span></button>
       </div>
     </div>
   </div>
@@ -1374,14 +1374,14 @@
 
     <p class="result-line" aria-live="polite">
       <span>현재 분류 · <b data-current>전체</b></span>
-      <span data-count-wrap>매물 <b data-count>1</b>건</span>
+      <span data-count-wrap>매물 <b data-count>2</b>건</span>
       <span class="r-match" data-match-wrap hidden>비공개 · 오프마켓 진행</span>
     </p>
 
     <div class="grid" data-grid id="listing-results" role="tabpanel" aria-labelledby="tab-all">
 
-      <!-- ===== 등록 매물 1건 ===== -->
-      <article class="card" data-cat="상가">
+      <!-- ===== 등록 매물 2건 ===== -->
+      <article class="card" data-cat="상가" data-detail="detail">
         <div class="card-media">
           <img src="dongil-front.png" alt="서초대로 240 동일하이빌 상가 전면 — 1층처럼 보이는 지하 1층 외식 매장 간판" width="535" height="318">
           <span class="media-tag">
@@ -1427,9 +1427,65 @@
           <p class="card-note">연 임대료 <b>8,160만 원</b> · 실투자 <b>23억 5,000만 원</b> 기준(보증금 제외, 세전) · 임대 조건 확인일 <b>2026. 12. 10.</b></p>
 
           <div class="card-cta">
-            <button class="btn btn-outline" type="button" data-open style="width:100%">
+            <button class="btn btn-outline" type="button" data-open="detail" style="width:100%">
               상세 보기
               <span class="btn-sub">사진 2매 · 수익 구조</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- ===== 등록 매물 · 아산 둔포 석곡리 야적장 ===== -->
+      <article class="card" data-cat="토지" data-detail="detailLand">
+        <div class="card-media">
+          <img src="asan-land.jpg" alt="아산 둔포 석곡리 야적장 부지 전경 — 개발행위허가가 완료된 평탄한 부지" width="800" height="1067">
+          <span class="media-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.7"/></svg>
+            평택·아산테크노밸리 인접
+          </span>
+        </div>
+
+        <div class="card-body">
+          <ul class="badges">
+            <li class="badge badge-cat">토지</li>
+            <li class="badge badge-key">야적장 허가 완료</li>
+            <li class="badge">즉시 사용 가능</li>
+            <li class="badge badge-date">확인 2026.12.11</li>
+          </ul>
+
+          <h3 class="card-title">아산 둔포 석곡리 대규모 야적장 매매·임대</h3>
+
+          <p class="card-addr">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span>충남 아산시 둔포면 석곡리 3-3 외 20필지 · 계획관리지역</span>
+          </p>
+
+          <dl class="figs">
+            <div class="fig-main">
+              <dt class="fk">매각가</dt>
+              <dd class="fv">45억 2,000만<span class="unit">원</span></dd>
+            </div>
+            <div class="fig">
+              <dt class="fk">평당가</dt>
+              <dd class="fv">190만<span class="unit">원</span></dd>
+            </div>
+            <div class="fig">
+              <dt class="fk">면적</dt>
+              <dd class="fv">2,383<span class="unit">평</span></dd>
+            </div>
+            <div class="fig is-rate">
+              <dt class="fk">확장 가능</dt>
+              <dd class="fv">776~1,500<span class="unit">평</span></dd>
+            </div>
+          </dl>
+
+          <p class="card-note">총 <b>7,878㎡</b> · 개발행위허가 <b>7,772㎡</b> · 인근 실거래(2024. 05.) 평당 <b>205만 원</b> 대비 저렴 · 가격 <b>협의 가능</b></p>
+
+          <div class="card-cta">
+            <button class="btn btn-outline" type="button" data-open="detailLand" style="width:100%">
+              상세 보기
+              <span class="btn-sub">사진 3매 · 허가·면적</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
@@ -1473,7 +1529,7 @@
             <h3>매도인 요청으로 비공개로만 진행합니다</h3>
           </div>
         </div>
-        <p>빌딩·오피스·토지 매물의 상당수는 <b>임차인 보호와 거래 보안</b>을 위해 매도인의 요청으로 인터넷에 공개하지 않고, 비공개(오프마켓)로만 거래합니다. 매도를 희망하시는 분들 가운데서도 매물이 인터넷에 노출되는 것을 꺼리시는 경우가 적지 않습니다.</p>
+        <p>빌딩·오피스 등 매물의 상당수는 <b>임차인 보호와 거래 보안</b>을 위해 매도인의 요청으로 인터넷에 공개하지 않고, 비공개(오프마켓)로만 거래합니다. 매도를 희망하시는 분들 가운데서도 매물이 인터넷에 노출되는 것을 꺼리시는 경우가 적지 않습니다.</p>
         <p>그래서 공개 목록에 남는 물건이 거의 없습니다. 매수를 희망하시는 물건의 <b>지역·예산·수익률</b> 조건을 미팅을 통해 상담해 주시면, <b>32년 은행 근무·여신 심사 경력과 중개 노하우</b>로 보유 중인 비공개 매물과 직접 발굴을 통해 조건에 맞는 물건을 <b>반드시 찾아드리겠습니다.</b></p>
         <ul class="notice-need" aria-label="미팅 상담 때 알려 주실 조건">
           <li><span>입지</span>강남·서초 등 희망 권역과 선호 입지</li>
@@ -1674,7 +1730,7 @@
 <footer class="foot">
   <div class="wrap foot-inner">
     <p class="foot-name">리얼부동산중개법인 주식회사</p>
-    <p class="foot-fine">표시된 수익률은 보증금을 제외한 실투자금 기준의 세전 단순 수익률이며, 취득세·대출이자·관리비 등은 반영하지 않았습니다. 매물 정보와 임대 조건은 확인 시점(2026. 12. 10.) 기준이며 달라질 수 있으므로 계약 전 등기사항·건축물대장 열람을 권장합니다. 대출 조건은 금융기관 심사 결과에 따르며, 이 페이지의 내용은 투자 판단을 위한 참고 자료입니다.</p>
+    <p class="foot-fine">표시된 수익률은 보증금을 제외한 실투자금 기준의 세전 단순 수익률이며, 취득세·대출이자·관리비 등은 반영하지 않았습니다. 매물 정보와 임대 조건은 각 매물에 표시된 확인일 기준이며 달라질 수 있으므로 계약 전 등기사항·건축물대장·토지이음 열람을 권장합니다. 대출 조건은 금융기관 심사 결과에 따르며, 이 페이지의 내용은 투자 판단을 위한 참고 자료입니다.</p>
     <p class="foot-copy">© 2026 REAL ESTATE BROKERAGE CO., LTD.</p>
   </div>
 </footer>
@@ -1750,6 +1806,77 @@
   </div>
 </div>
 
+<!-- ===== 상세 보기 · 아산 둔포 석곡리 야적장 ===== -->
+<div class="modal" id="detailLand" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailLandTitle" tabindex="-1">
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow">토지 · 아산 둔포 석곡리</p>
+        <h2 id="detailLandTitle">아산 둔포 석곡리 대규모 야적장 매매·임대</h2>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="상세 보기 닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <figure class="shot">
+        <img src="asan-land.jpg" alt="아산 둔포 석곡리 야적장 부지 전경 — 개발행위허가가 완료된 평탄한 부지" width="800" height="1067">
+        <figcaption>현장 · 개발행위허가가 완료된 야적장 부지</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <img src="asan-map.png" alt="위치도 — 네이버지도에서 충남 아산시 둔포면 석곡리 3-3을 검색한 지도. 계획관리지역·생산관리지역·준공업지역·일반공업지역이 표시되어 있다" width="1353" height="819" loading="lazy">
+        <figcaption>위치도 · 네이버지도 ‘충남 아산시 둔포면 석곡리 3-3’ (2026. 12. 11. 확인)</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <img src="asan-parcels.jpg" alt="부동산 의표시 — 아산시 둔포면 석곡리 3-3외 19필지, 면적과 개발행위허가 비고가 표시된 표" width="800" height="569" loading="lazy">
+        <figcaption>필지 내역 · 부동산 의표시 20필지 7,772㎡ (블로그 게시)</figcaption>
+      </figure>
+
+      <h3>핵심 요약</h3>
+      <div class="ledger">
+        <div class="lrow is-key"><span class="lk">매각가(협의 가능)</span><span class="leader"></span><span class="lv">45억 2,000만 <span class="unit">원</span></span></div>
+        <div class="lrow"><span class="lk">평당가</span><span class="leader"></span><span class="lv">190만 <span class="unit">원</span></span></div>
+        <div class="lrow"><span class="lk">총면적</span><span class="leader"></span><span class="lv">2,383 <span class="unit">평</span> · 7,878 <span class="unit">㎡</span></span></div>
+        <div class="lrow"><span class="lk">개발행위허가 면적</span><span class="leader"></span><span class="lv">7,772 <span class="unit">㎡</span> (2,351 <span class="unit">평</span>)</span></div>
+        <div class="lrow"><span class="lk">추가 확장</span><span class="leader"></span><span class="lv">776~1,500 <span class="unit">평</span></span></div>
+        <div class="lrow"><span class="lk">인근 실거래(2024. 05.)</span><span class="leader"></span><span class="lv">평당 205만 <span class="unit">원</span></span></div>
+      </div>
+      <p class="fine">매각가는 평당 190만 원 기준 약 45억 2,000만 원이며, 가격은 협의 가능합니다. 인근 석곡리 3-4는 2024년 5월 평당 205만 원에 거래되어, 이 물건은 그보다 평당 15만 원 낮은 수준입니다. 표시 금액은 매도인 조건과 협의에 따라 달라질 수 있습니다.</p>
+
+      <h3>물건 개요</h3>
+      <ul class="specs">
+        <li><span class="sk">소재지</span><span class="sv">충남 아산시 둔포면 <b>석곡리 3-3 외 20필지</b> (전·임야 19필지 + 본필지)</span></li>
+        <li><span class="sk">면적</span><span class="sv">합계 <b>2,383평</b> (7,878㎡) · 개발행위허가 대상 <b>7,772㎡</b> (20필지)</span></li>
+        <li><span class="sk">용도지역</span><span class="sv"><b>계획관리지역</b> · 성장관리계획구역(둔포09 일반형) — 창고·제조업소·공장 허용</span></li>
+        <li><span class="sk">허가 현황</span><span class="sv"><b>‘야적장’ 개발행위허가 완료</b> — 매수 즉시 사용 가능, 허가 리스크 없음</span></li>
+        <li><span class="sk">입지</span><span class="sv">평택시·<b>아산테크노밸리</b> 인접, 국도 45호선 둔포~평택 팽성 6차로 확장 예타 통과 · <b>대형 화물차 진출입 수월</b></span></li>
+        <li><span class="sk">확인일</span><span class="sv"><b>2026년 12월 11일</b> 확인 — 블로그 게시(2026. 08. 29.) 기준</span></li>
+      </ul>
+
+      <h3>거래 조건</h3>
+      <ul class="specs">
+        <li><span class="sk">매매</span><span class="sv">매각가 약 <b>45억 2,000만 원</b>(평당 190만 원) · 가격 <b>협의 가능</b></span></li>
+        <li><span class="sk">임대</span><span class="sv">야적장 <b>임대도 협의</b> — 면적·기간·조건에 맞춰 상담합니다.</span></li>
+        <li><span class="sk">확장</span><span class="sv">인접 필지를 포함해 <b>776~1,500평</b>까지 확장 가능</span></li>
+        <li><span class="sk">활용</span><span class="sv"><b>실수요 매입 · 임대 후 매수 전환 · 창고 신축</b> 모두 협의 가능</span></li>
+      </ul>
+
+      <p class="fine">현장 사진과 상세 설명은 블로그 원문(<a href="https://blog.naver.com/vipbs/224393988997" target="_blank" rel="noopener noreferrer">아산 둔포 석곡리 대규모 야적장</a>)에서 보실 수 있습니다. 면적·지번·허가 내용은 블로그 게시(2026. 08. 29.)와 2026. 12. 11. 확인 자료를 기준으로 정리했으며, 계약 전 등기사항·토지이음·개발행위허가 내용을 다시 확인해 드립니다.</p>
+    </div>
+
+    <div class="sheet-foot">
+      <a class="btn btn-gold" href="tel:02-535-3473">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 3.5h2.2l1.6 3.9-2 1.3a12.4 12.4 0 0 0 5 5l1.3-2 3.9 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4A16.6 16.6 0 0 1 4.1 6.1 2.4 2.4 0 0 1 6.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        야적장 상담 · 02-535-3473
+      </a>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   "use strict";
@@ -1783,12 +1910,11 @@
     });
 
     var isBuilding = cat === '상업용빌딩';
-    var isStore = cat === '상가';
 
     if (bpanel) bpanel.hidden = !isBuilding;
     if (notice) {
-      notice.hidden = isBuilding || isStore;
-      if (!isBuilding && !isStore && noticeCat) {
+      notice.hidden = isBuilding || shown > 0;
+      if (!isBuilding && shown === 0 && noticeCat) {
         noticeCat.textContent = (cat === '전체')
           ? '상업용빌딩 · 꼬마빌딩·통건물 · 오피스 · 토지'
           : cat;
@@ -1827,26 +1953,35 @@
   apply('전체');
 
   /* ---------- 상세 모달 ---------- */
-  var modal = document.getElementById('detail');
-  var sheet = modal.querySelector('.sheet');
+  var modals = {};
+  Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) {
+    modals[m.id] = m;
+  });
+  var openModalEl = null;
   var lastFocus = null;
 
-  function focusables() {
+  function focusables(m) {
+    var sheet = m.querySelector('.sheet');
     return Array.prototype.slice.call(
       sheet.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
     ).filter(function (el) { return el.offsetParent !== null || el === sheet; });
   }
 
-  function openModal() {
+  function openModal(id) {
+    var m = modals[id];
+    if (!m) return;
     lastFocus = document.activeElement;
-    modal.hidden = false;
+    openModalEl = m;
+    m.hidden = false;
     document.documentElement.style.overflow = 'hidden';
-    var f = sheet.querySelector('.sheet-close');
-    (f || sheet).focus();
+    var f = m.querySelector('.sheet-close');
+    (f || m.querySelector('.sheet')).focus();
   }
 
   function closeModal() {
-    modal.hidden = true;
+    if (!openModalEl) return;
+    openModalEl.hidden = true;
+    openModalEl = null;
     document.documentElement.style.overflow = '';
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
   }
@@ -1854,34 +1989,34 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (btn) {
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      openModal();
+      openModal(btn.getAttribute('data-open') || 'detail');
     });
   });
 
-  var card = document.querySelector('article.card');
-  if (card) {
-    card.addEventListener('click', function (e) {
+  Array.prototype.forEach.call(document.querySelectorAll('article.card'), function (c) {
+    c.addEventListener('click', function (e) {
       if (e.target.closest('a')) return;
-      openModal();
+      openModal(c.getAttribute('data-detail') || 'detail');
     });
-  }
+  });
 
-  Array.prototype.forEach.call(document.querySelectorAll('#detail [data-close]'), function (el) {
+  Array.prototype.forEach.call(document.querySelectorAll('.modal [data-close]'), function (el) {
     el.addEventListener('click', closeModal);
   });
 
   document.addEventListener('keydown', function (e) {
-    if (modal.hidden) return;
+    if (!openModalEl) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       closeModal();
       return;
     }
     if (e.key === 'Tab') {
-      var list = focusables();
+      var list = focusables(openModalEl);
       if (!list.length) return;
       var first = list[0];
       var last = list[list.length - 1];
+      var sheet = openModalEl.querySelector('.sheet');
       if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {
         e.preventDefault();
         last.focus();
