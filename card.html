@@ -96,10 +96,10 @@
   .poster .hit:active{background:rgba(107,29,47,.16);box-shadow:inset 0 0 0 1px rgba(107,29,47,.35)}
   .poster .hit:focus-visible{outline:2px solid var(--gold);outline-offset:2px;background:rgba(255,255,255,.18)}
   /* 퍼센트 좌표: promo-poster.png (968×1355) 실측 */
-  .hit-tel {left:13.0165%; top:76.9004%; width:17.1488%; height:2.3616%}
-  .hit-mail{left:13.0165%; top:81.1808%; width:20.2479%; height:2.8044%}
-  .hit-home{left:13.0165%; top:85.9779%; width:29.7521%; height:2.5092%}
-  .hit-blog{left:13.0165%; top:90.6273%; width:29.5455%; height:2.5092%}
+  .hit-tel {left:13.0165%; top:76.4576%; width:17.1488%; height:3.3948%}
+  .hit-mail{left:13.0165%; top:80.4428%; width:20.2479%; height:4.0590%}
+  .hit-home{left:13.0165%; top:85.3137%; width:29.7521%; height:3.7638%}
+  .hit-blog{left:13.0165%; top:90.0369%; width:29.5455%; height:3.0996%}
 
   /* 원클릭 버튼 */
   .actions{margin-top:18px;display:flex;flex-direction:column;gap:10px}
@@ -215,7 +215,7 @@
 
     <a class="btn primary" href="tel:01091153476">
       <span class="ico" aria-hidden="true">📞</span>
-      <span class="txt"><b>전화 문의 010-9115-3476</b><small>누르면 바로 연결됩니다</small></span>
+      <span class="txt"><b>전화 문의 (010-9115-3476)</b><small>누르면 바로 연결됩니다</small></span>
       <span class="chev" aria-hidden="true">›</span>
     </a>
 
@@ -251,20 +251,25 @@
     text: '리얼부동산중개법인(주) 박병수 대표 명함',
     url: 'https://realbudongsan.github.io/card.html'
   };
-  btn.addEventListener('click', function(){
-    var done = function(){
-      label.textContent = '링크를 복사했습니다';
-      setTimeout(function(){ label.textContent = '카톡으로 명함 공유하기'; }, 2000);
-    };
-    if (navigator.share) {
-      navigator.share(data).catch(function(){});
-      return;
-    }
+  var done = function(){
+    label.textContent = '링크를 복사했습니다';
+    setTimeout(function(){ label.textContent = '카톡으로 명함 공유하기'; }, 2000);
+  };
+  var copy = function(){
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(data.url).then(done, function(){ window.prompt('아래 주소를 복사해 주세요', data.url); });
       return;
     }
     window.prompt('아래 주소를 복사해 주세요', data.url);
+  };
+  btn.addEventListener('click', function(){
+    if (navigator.share) {
+      navigator.share(data).then(function(){ /* 공유 시트로 넘김 */ }, function(e){
+        if (!e || e.name !== 'AbortError') copy();
+      });
+      return;
+    }
+    copy();
   });
 })();
 </script>
