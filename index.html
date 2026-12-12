@@ -1357,7 +1357,7 @@
       <div class="tabs" role="tablist" aria-label="물건 종류별 매물 분류">
         <button class="tab" role="tab" id="tab-all" data-tab="전체" aria-selected="true" aria-controls="listing-results">전체</button>
         <button class="tab" role="tab" id="tab-commercial" data-tab="상업용빌딩" aria-selected="false" aria-controls="listing-results" tabindex="-1">상업용빌딩<span class="tab-count">1</span></button>
-        <button class="tab" role="tab" id="tab-building" data-tab="꼬마빌딩·통건물" aria-selected="false" aria-controls="listing-results" tabindex="-1">꼬마빌딩·통건물</button>
+        <button class="tab" role="tab" id="tab-building" data-tab="꼬마빌딩·통건물" aria-selected="false" aria-controls="listing-results" tabindex="-1">꼬마빌딩·통건물<span class="tab-count">1</span></button>
         <button class="tab" role="tab" id="tab-store" data-tab="상가" aria-selected="false" aria-controls="listing-results" tabindex="-1">상가<span class="tab-count">1</span></button>
         <button class="tab" role="tab" id="tab-office" data-tab="오피스" aria-selected="false" aria-controls="listing-results" tabindex="-1">오피스</button>
         <button class="tab" role="tab" id="tab-land" data-tab="토지" aria-selected="false" aria-controls="listing-results" tabindex="-1">토지<span class="tab-count">1</span></button>
@@ -1374,11 +1374,67 @@
 
     <p class="result-line" aria-live="polite">
       <span>현재 분류 · <b data-current>전체</b></span>
-      <span data-count-wrap>매물 <b data-count>3</b>건</span>
+      <span data-count-wrap>매물 <b data-count>4</b>건</span>
       <span class="r-match" data-match-wrap hidden>비공개 · 오프마켓 진행</span>
     </p>
 
     <div class="grid" data-grid id="listing-results" role="tabpanel" aria-labelledby="tab-all">
+
+      <!-- ===== 등록 매물 · 제주 조천읍 북촌리 근생·주택 ===== -->
+      <article class="card" data-cat="꼬마빌딩·통건물" data-detail="detailJeju">
+        <div class="card-media">
+          <img src="jeju-front.jpg" alt="제주시 조천읍 북촌리 바닷가 근생·주택 정면 전경" width="1536" height="2048">
+          <span class="media-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.7"/></svg>
+            올레길 19코스 · 바다 앞
+          </span>
+        </div>
+
+        <div class="card-body">
+          <ul class="badges">
+            <li class="badge badge-cat">꼬마빌딩·통건물</li>
+            <li class="badge badge-key">고수익률 8.81%</li>
+            <li class="badge">1·2층 분리 운영</li>
+            <li class="badge badge-date">확인 2026.12.12</li>
+          </ul>
+
+          <h3 class="card-title">제주 조천읍 북촌리 · 바닷가 근생·주택 매매</h3>
+
+          <p class="card-addr">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span>제주시 조천읍 북촌리 450-1 (북촌13길 23) · 대지 82평 / 연면적 69평</span>
+          </p>
+
+          <dl class="figs">
+            <div class="fig-main">
+              <dt class="fk">매매가</dt>
+              <dd class="fv">4억 5,000만<span class="unit">원</span></dd>
+            </div>
+            <div class="fig">
+              <dt class="fk">보증금</dt>
+              <dd class="fv">1,400만<span class="unit">원</span></dd>
+            </div>
+            <div class="fig">
+              <dt class="fk">월세</dt>
+              <dd class="fv">320만<span class="unit">원</span></dd>
+            </div>
+            <div class="fig is-rate">
+              <dt class="fk">세전 수익률</dt>
+              <dd class="fv">8.81<span class="unit">%</span></dd>
+            </div>
+          </dl>
+
+          <p class="card-note">1층 식당(44평)·2층 주택(25평) <b>별도 운영</b> · 1층 옆 빈 공간 추가 임대 시 <b>월 최대 370만 원(10.30%)</b> 가능</p>
+
+          <div class="card-cta">
+            <button class="btn btn-outline" type="button" data-open="detailJeju" style="width:100%">
+              상세 보기
+              <span class="btn-sub">사진 2매 · 수익 구조</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </article>
 
       <!-- ===== 등록 매물 · 군산 리츠프라자호텔 ===== -->
       <article class="card" data-cat="상업용빌딩" data-detail="detailHotel">
@@ -1857,6 +1913,62 @@
       <a class="btn btn-gold" href="tel:02-535-3473">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 3.5h2.2l1.6 3.9-2 1.3a12.4 12.4 0 0 0 5 5l1.3-2 3.9 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4A16.6 16.6 0 0 1 4.1 6.1 2.4 2.4 0 0 1 6.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
         전화 문의하기 · 02-535-3473
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 상세 보기 · 제주 조천읍 북촌리 근생·주택 ===== -->
+<div class="modal" id="detailJeju" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailJejuTitle" tabindex="-1">
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow">꼬마빌딩·통건물 · 제주 조천읍 북촌리</p>
+        <h2 id="detailJejuTitle">제주 조천읍 북촌리 · 바닷가 근생·주택 매매</h2>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="상세 보기 닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <figure class="shot">
+        <img src="jeju-front.jpg" alt="제주시 조천읍 북촌리 450-1 근생·주택 정면 사진" width="1536" height="2048">
+        <figcaption>정면 · 1층 음식점(44평) 및 2층 주택(25평) 전경</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <img src="jeju-side.jpg" alt="제주시 조천읍 북촌리 450-1 바닷가 도로변 측면 및 돌고래 벽화 전경" width="1536" height="2048" loading="lazy">
+        <figcaption>측면 · 바닷가 도로변 외관 및 편의점·수산마트 입구</figcaption>
+      </figure>
+
+      <h3>수익 구조 한눈에 보기</h3>
+      <div class="ledger">
+        <div class="lrow is-key"><span class="lk">매매가</span><span class="leader"></span><span class="lv">4억 5,000만 <span class="unit">원</span></span></div>
+        <div class="lrow"><span class="lk">현재 보증금 / 월세</span><span class="leader"></span><span class="lv">1,400만 / 320만 <span class="unit">원</span></span></div>
+        <div class="lrow is-key"><span class="lk">현재 세전 수익률</span><span class="leader"></span><span class="lv">8.81 <span class="unit">%</span></span></div>
+        <div class="lrow"><span class="lk">추가 임대 가능 공간</span><span class="leader"></span><span class="lv">보증금 500만 / 월 50만 <span class="unit">원</span></span></div>
+        <div class="lrow"><span class="lk">추가 임대 시 합계</span><span class="leader"></span><span class="lv">보증금 1,900만 / 월 370만 <span class="unit">원 (10.30%)</span></span></div>
+      </div>
+      <p class="fine">현재 수익률은 실투자금 4억 3,600만 원(매매가 4억 5,000만 원 - 보증금 1,400만 원) 대비 연 임대료 3,840만 원 기준 세전 수치입니다. 1층 옆 빈 공간 추가 임대 시 실투자금 4억 3,100만 원 대비 연 4,440만 원으로 세전 약 10.30%까지 기대할 수 있습니다.</p>
+
+      <h3>물건 개요</h3>
+      <ul class="specs">
+        <li><span class="sk">소재지</span><span class="sv">제주특별자치도 제주시 조천읍 <b>북촌리 450-1</b> (북촌13길 23 · 올레길 19코스 바닷가 바로 앞)</span></li>
+        <li><span class="sk">면적</span><span class="sv">대지 <b>82평</b> · 건물 연면적 <b>69평</b> (1층 음식점 44평 + 2층 주택 25평)</span></li>
+        <li><span class="sk">운영 구조</span><span class="sv"><b>1층 식당 임차인</b>과 <b>2층 주택(25평)</b>은 별개 — 매수 후 2층 직접 거주·세컨드하우스 또는 별도 임대 가능</span></li>
+        <li><span class="sk">추가 임대</span><span class="sv">1층 옆 빈 공간 활용 시 <b>보증금 500만 원 / 월세 50만 원</b> 추가 임대 가능</span></li>
+        <li><span class="sk">확인일</span><span class="sv"><b>2026년 12월 12일</b> 의뢰 접수 기준</span></li>
+      </ul>
+
+      <p class="fine">임대 조건과 면적은 2026년 12월 12일 접수 자료 기준이며, 계약 전 최신 등기사항증명서·건축물대장·임대차계약 내용을 직접 확인해 드립니다.</p>
+    </div>
+
+    <div class="sheet-foot">
+      <a class="btn btn-gold" href="tel:02-535-3473">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 3.5h2.2l1.6 3.9-2 1.3a12.4 12.4 0 0 0 5 5l1.3-2 3.9 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4A16.6 16.6 0 0 1 4.1 6.1 2.4 2.4 0 0 1 6.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        꼬마빌딩 상담 · 02-535-3473
       </a>
     </div>
   </div>
