@@ -799,6 +799,45 @@
     padding-left:11px;
   }
   .bpanel-cta{display:flex;flex-wrap:wrap;gap:9px}
+  .bpanel-gallery{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:8px;
+  }
+  .bpanel-gallery img{
+    width:100%;
+    aspect-ratio:3/4;
+    object-fit:cover;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,.16);
+  }
+  .bpanel-offmarket{
+    display:grid;
+    gap:7px;
+    padding:14px 16px;
+    border-radius:var(--r-md);
+    background:rgba(255,255,255,.075);
+    border:1px solid rgba(255,255,255,.14);
+  }
+  .bpanel-offmarket-title{
+    font-size:12px;
+    font-weight:700;
+    color:var(--gold-soft);
+    letter-spacing:.04em;
+    margin-bottom:2px;
+  }
+  .bpanel-offmarket-row{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:6px 12px;
+    font-size:13px;
+    line-height:1.45;
+    padding-top:6px;
+    border-top:1px dashed rgba(255,255,255,.12);
+  }
+  .bpanel-offmarket-row:first-of-type{padding-top:0;border-top:0}
+  .bpanel-offmarket-price{font-family:var(--font-num);font-weight:700;color:#FDF8F1;white-space:nowrap}
   .bpanel-cta .btn{flex:1 1 100%;min-width:0;padding-inline:14px}
   @media (min-width:620px){ .bpanel-cta .btn{flex:0 0 auto} }
 
@@ -1662,23 +1701,45 @@
       </article>
 
       <!-- ===== 상업용빌딩 전용 안내 ===== -->
-      <section class="bpanel" data-building-panel aria-label="중대형 상업용빌딩 안내" hidden>
+      <section class="bpanel" data-building-panel aria-label="중대형 상업용빌딩 비공개 매물 현황" hidden>
         <div>
-          <p class="eyebrow">Commercial Building · 중대형</p>
-          <h3 class="bpanel-title">매도인 요청으로 비공개로만<br>진행하는 중대형 빌딩입니다</h3>
-          <p class="bpanel-lede">빌딩 매물의 상당수는 임차인 보호와 거래 보안을 위해 매도인의 요청으로 인터넷에 공개하지 않고, 비공개(오프마켓)로만 진행합니다. 사옥용 매입과 수익형 빌딩 밸류업은 매도인과 매수인의 조건이 맞아야 성사되는 거래이므로, 공개 목록 대신 조건을 확인한 뒤 개별로 연결해 드립니다.</p>
+          <p class="eyebrow">Off-Market · 일반상업지역 비공개 매물</p>
+          <h3 class="bpanel-title">매도인 요청으로 비공개로만<br>진행하는 강남·서초 상업용 빌딩 7건</h3>
+          <p class="bpanel-lede">임차인 보호와 거래 보안을 위해 인터넷에 건물·지번을 공개하지 않고 오프마켓으로만 진행 중인 일반상업지역 매물 현황입니다. 세부 내역·수익률·임대 구성은 미팅 시 비밀유지 확인 후 개별 브리핑해 드립니다.</p>
         </div>
+
+        <div class="bpanel-gallery" aria-label="강남역·강남구청역 상업지역 권역 참고 이미지">
+          <img src="offmarket-gangnam1.jpg" alt="강남역 일대 상업지역 대형 빌딩 전경 (권역 참고용)" loading="lazy">
+          <img src="offmarket-gangnam2.jpg" alt="서운로·강남역 사거리 일대 고층 빌딩 전경 (권역 참고용)" loading="lazy">
+          <img src="offmarket-gangnam3.jpg" alt="강남구청역 일대 신축급 유리 외관 빌딩 전경 (권역 참고용)" loading="lazy">
+        </div>
+        <p class="bpanel-note" style="margin-top:-6px;font-size:11.5px;opacity:.82">※ 위 사진은 매도인 요청에 따른 비공개 보호를 위해 실제 매물이 아닌 강남역·강남구청역 상업지역 권역 참고용 이미지입니다.</p>
+
+        <div class="bpanel-offmarket">
+          <p class="bpanel-offmarket-title">강남역 부근 일반상업지역 (6건)</p>
+          <div class="bpanel-offmarket-row"><span>① 대지 115평 + 지상 건물</span><span class="bpanel-offmarket-price">600억 원</span></div>
+          <div class="bpanel-offmarket-row"><span>② 대지 122평 + 지상 건물</span><span class="bpanel-offmarket-price">650억 원</span></div>
+          <div class="bpanel-offmarket-row"><span>③ 대지 203평 + 지상 건물</span><span class="bpanel-offmarket-price">1,100억 원</span></div>
+          <div class="bpanel-offmarket-row"><span>④ 대지 200평 + 지상 건물</span><span class="bpanel-offmarket-price">1,200억 원</span></div>
+          <div class="bpanel-offmarket-row"><span>⑤ 대지 237평 + 지상 건물</span><span class="bpanel-offmarket-price">1,250억 원</span></div>
+          <div class="bpanel-offmarket-row"><span>⑥ 대지 356평 + 지상 건물</span><span class="bpanel-offmarket-price">2,100억 원</span></div>
+        </div>
+
+        <div class="bpanel-offmarket">
+          <p class="bpanel-offmarket-title">강남구청역 부근 일반상업지역 (1건)</p>
+          <div class="bpanel-offmarket-row"><span>① 대지 75평 + 신축 건물</span><span class="bpanel-offmarket-price">203억 원</span></div>
+        </div>
+
         <ul class="bpanel-list">
-          <li><span class="bpanel-k">대상</span><span class="bpanel-v">사옥용 빌딩 · 수익형 중대형 빌딩 · 통건물 밸류업(임대 구성·용도·리모델링 검토)</span></li>
-          <li><span class="bpanel-k">권역</span><span class="bpanel-v">강남·서초·테헤란로 업무권역을 중심으로 협의</span></li>
+          <li><span class="bpanel-k">권역</span><span class="bpanel-v">강남역·강남구청역·서초·테헤란로 일반상업지역 중심 협의</span></li>
           <li><span class="bpanel-k">매도</span><span class="bpanel-v">조건 확인 → 적정 매각가·수익률 산정 → 맞춤 매수인 브리핑</span></li>
           <li><span class="bpanel-k">매수</span><span class="bpanel-v">미팅에서 투자 목적·자금 규모 확인 → 후보 선별·요약 자료 → 여신 심사 기준 대출 구조 설계</span></li>
         </ul>
-        <p class="bpanel-note">매수를 희망하시는 물건의 지역·예산·수익률 조건을 미팅을 통해 상담해 주시면, 보유 중인 비공개 매물과 직접 발굴을 통해 조건에 맞는 물건을 반드시 찾아드리겠습니다.</p>
+        <p class="bpanel-note">매수를 희망하시는 물건의 지역·예산·수익률 조건을 미팅을 통해 상담해 주시면, 위 비공개 매물 7건은 물론 추가 발굴을 통해 조건에 맞는 물건을 반드시 찾아드리겠습니다.</p>
         <div class="bpanel-cta">
           <a class="btn btn-gold" href="tel:02-535-3473">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 3.5h2.2l1.6 3.9-2 1.3a12.4 12.4 0 0 0 5 5l1.3-2 3.9 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4A16.6 16.6 0 0 1 4.1 6.1 2.4 2.4 0 0 1 6.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            <span>빌딩 매입 미팅 상담</span><span class="btn-sub">02-535-3473</span>
+            <span>비공개 빌딩 미팅 상담</span><span class="btn-sub">02-535-3473</span>
           </a>
           <a class="btn btn-ghost" href="#process">
             업무 프로세스 보기
