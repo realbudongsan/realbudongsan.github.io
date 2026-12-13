@@ -1365,6 +1365,203 @@
   @media (min-width:720px){
     .sheet-foot{padding-bottom:12px}
   }
+
+  /* ---------- 아침 부동산·금융 한눈에 보기 ---------- */
+  .brief-sec{
+    padding-block:clamp(28px,5vw,52px);
+    background:var(--paper);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    scroll-margin-top:10px;
+  }
+  .brief-sec .sec-head{margin-bottom:14px}
+  .brief-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .brief-row{
+    width:100%;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 20px;
+    align-items:center;
+    gap:12px;
+    text-align:left;
+    padding:15px 16px;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-left:2px solid var(--gold);
+    border-radius:0 var(--r-md) var(--r-md) 0;
+    font:inherit;
+    color:inherit;
+    cursor:pointer;
+    min-width:0;
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+  }
+  .brief-row:hover{
+    transform:translateY(-1px);
+    box-shadow:var(--shadow);
+    border-left-color:var(--burgundy);
+    background:color-mix(in srgb, var(--gold) 7%, var(--paper-2));
+  }
+  .brief-row:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){
+    .brief-row{transition:none}
+    .brief-row:hover{transform:none}
+  }
+  .brief-main{display:grid;gap:6px;min-width:0}
+  .brief-title{
+    display:block;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(14.5px,2.3vw,16.5px);
+    line-height:1.5;
+    letter-spacing:-.015em;
+    color:var(--ink);
+    word-break:keep-all;
+  }
+  .brief-date{
+    font-family:var(--font-num);
+    font-weight:700;
+    letter-spacing:-.03em;
+    color:var(--burgundy);
+    margin-right:2px;
+  }
+  @media (prefers-color-scheme: dark){ .brief-date{color:var(--gold)} }
+  .brief-meta{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:7px;
+    font-size:11.5px;
+    line-height:1.5;
+    color:var(--muted);
+    letter-spacing:.01em;
+  }
+  .brief-pill{
+    display:inline-block;
+    padding:2px 7px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.04em;
+    color:#FDF8F1;
+    background:var(--burgundy);
+  }
+  @media (prefers-color-scheme: dark){
+    .brief-pill{background:var(--gold);color:#2A1B10}
+  }
+  .brief-dot{width:3px;height:3px;border-radius:50%;background:var(--line-strong);flex:none}
+  .brief-go{flex:none;display:grid;place-items:center;color:var(--gold-ink)}
+  .brief-row:hover .brief-go{color:var(--burgundy)}
+  @media (prefers-color-scheme: dark){ .brief-row:hover .brief-go{color:var(--gold)} }
+
+  /* 모달 본문 */
+  .brief-line{
+    margin:0 0 16px;
+    padding:13px 15px;
+    border-radius:var(--r-sm);
+    background:color-mix(in srgb, var(--burgundy) 6%, var(--paper));
+    border:1px solid color-mix(in srgb, var(--burgundy) 18%, transparent);
+    font-size:13.4px;
+    line-height:1.76;
+    color:var(--ink-soft);
+    word-break:keep-all;
+  }
+  @media (prefers-color-scheme: dark){
+    .brief-line{
+      background:color-mix(in srgb, var(--gold) 9%, var(--paper));
+      border-color:color-mix(in srgb, var(--gold) 26%, transparent);
+    }
+  }
+  .brief-line-k{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin-bottom:6px;
+    font-family:var(--font-display);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.14em;
+    color:var(--burgundy);
+  }
+  .brief-line-k::before{content:"";width:12px;height:1.5px;background:var(--gold);display:block;flex:none}
+  @media (prefers-color-scheme: dark){ .brief-line-k{color:var(--gold)} }
+  .brief-items{list-style:none;margin:0;padding:0}
+  .brief-item{
+    position:relative;
+    padding:15px 0 15px 34px;
+    border-top:1px solid var(--line);
+    min-width:0;
+  }
+  .brief-item:first-child{border-top:0;padding-top:4px}
+  .brief-item:last-child{padding-bottom:4px}
+  .brief-num{
+    position:absolute;
+    left:0;top:17px;
+    font-family:var(--font-num);
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    color:var(--gold-ink);
+  }
+  .brief-item:first-child .brief-num{top:6px}
+  @media (prefers-color-scheme: dark){ .brief-num{color:var(--gold)} }
+  @media (max-width:420px){
+    .brief-item{padding-left:26px}
+    .brief-p{font-size:12.6px}
+  }
+  .sheet-body h3.brief-h{
+    margin:0 0 7px;
+    padding:0;
+    border:0;
+    font-family:var(--font-display);
+    font-size:14.6px;
+    font-weight:700;
+    line-height:1.52;
+    letter-spacing:-.015em;
+    color:var(--ink);
+    word-break:keep-all;
+  }
+  .brief-p{
+    margin:0 0 9px;
+    font-size:12.9px;
+    line-height:1.82;
+    color:var(--ink-soft);
+    word-break:keep-all;
+  }
+  .brief-src{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:5px 11px 5px 9px;
+    border:1px solid color-mix(in srgb, var(--burgundy) 22%, transparent);
+    border-radius:999px;
+    font-size:11.3px;
+    font-weight:600;
+    line-height:1.4;
+    color:var(--burgundy);
+    text-decoration:none;
+    background:color-mix(in srgb, var(--burgundy) 4%, transparent);
+    transition:background .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .brief-src:hover{
+    background:var(--burgundy);
+    border-color:var(--burgundy);
+    color:#FDF8F1;
+  }
+  .brief-src .k{font-size:10.4px;font-weight:700;letter-spacing:.05em;opacity:.7}
+  .brief-src svg{flex:none}
+  @media (prefers-color-scheme: dark){
+    .brief-src{
+      color:var(--gold);
+      border-color:color-mix(in srgb, var(--gold) 30%, transparent);
+      background:color-mix(in srgb, var(--gold) 8%, transparent);
+    }
+    .brief-src:hover{background:var(--gold);border-color:var(--gold);color:#2A1B10}
+  }
+  .brief-fine{
+    margin:16px 0 6px;
+    font-size:11px;
+    line-height:1.72;
+    color:var(--muted);
+  }
 </style>
 </head>
 <body>
@@ -1399,6 +1596,7 @@
   <div class="wrap topnav-inner">
     <span class="topnav-brand">리얼부동산</span>
     <ul class="topnav-links">
+      <li><a href="#morning-briefs">아침 브리핑</a></li>
       <li><a href="#listings">매물 안내</a></li>
       <li><a href="#greeting">대표 인사말</a></li>
       <li><a href="#process">업무 프로세스</a></li>
@@ -1415,6 +1613,21 @@
   <div class="wrap lede-inner">
     <p class="lede-text">매물을 소개하기 전에, <em>지금 사도 되는 숫자인지</em>부터 따져 드립니다.</p>
     <p class="lede-by"><b>박병수</b> · 대표 공인중개사 · (전)IBK기업은행 강남역지점장</p>
+  </div>
+</section>
+
+<!-- ===== 아침 부동산·금융 한눈에 보기 ===== -->
+<section class="brief-sec" id="morning-briefs">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Daily Brief · 아침 브리핑</p>
+      <h2>아침 부동산·금융 한눈에 보기</h2>
+      <p class="sec-note">매일 아침 고객님께 보내 드리는 부동산·금융 소식입니다. 날짜와 제목을 누르면 그날의 소식 6건과 각 기사 출처·원문 링크를 다시 보실 수 있습니다.</p>
+    </div>
+
+    <ul class="brief-list" data-brief-list aria-label="날짜별 아침 부동산·금융 브리핑">
+      <!-- 브리핑 항목은 이 페이지 아래 스크립트의 MORNING_BRIEFS 배열에서 생성됩니다. -->
+    </ul>
   </div>
 </section>
 
@@ -2329,6 +2542,31 @@
   </div>
 </div>
 
+<!-- ===== 아침 브리핑 상세 ===== -->
+<div class="modal" id="briefModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="briefTitle" tabindex="-1">
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow" data-brief-eyebrow>Daily Brief · 아침 브리핑</p>
+        <h2 id="briefTitle" data-brief-title>26.12.14 아침 부동산·금융 한눈에 보기</h2>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="아침 브리핑 닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-body" data-brief-body></div>
+
+    <div class="sheet-foot">
+      <a class="btn btn-gold" href="tel:02-535-3473">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 3.5h2.2l1.6 3.9-2 1.3a12.4 12.4 0 0 0 5 5l1.3-2 3.9 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4A16.6 16.6 0 0 1 4.1 6.1 2.4 2.4 0 0 1 6.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>매물·금융 상담</span><span class="btn-sub">02-535-3473</span>
+      </a>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   "use strict";
@@ -2478,6 +2716,198 @@
       }
     }
   });
+  /* ---------- 아침 부동산·금융 한눈에 보기 ----------
+     새 날짜의 브리핑은 아래 MORNING_BRIEFS 배열 맨 앞에 통째로 추가합니다.
+     (목록은 date 기준 최신순으로 자동 정렬됩니다) */
+  var MORNING_BRIEFS = [
+    {
+      date: "26.12.14",
+      weekday: "월요일",
+      title: "아침 부동산·금융 한눈에 보기",
+      line: "주거용과 상업용 모두 우량 입지·안정적 임차 여부에 따라 양극화가 깊어지고 있습니다.",
+      items: [
+        {
+          head: "서울 아파트, 강남권 하락 속 매수·매도 치열한 눈치싸움",
+          body: "서울 아파트값이 2주 연속 하락(강남 -0.38%, 서초 -0.23%)한 가운데, 압구정 등에서 급매가 나오자 대기 매수세가 움직이며 집주인이 매물을 거두거나 호가를 높이는 사례도 함께 나타나고 있습니다.",
+          source: "한국경제",
+          url: "https://www.hankyung.com/article/2026121141226"
+        },
+        {
+          head: "강남 재건축 찬바람… 반면 서울 전셋값 96주 연속 상승",
+          body: "조합원 분담금·사업 지연 우려로 강남 일부 재건축 단지가 조정받는 반면, 서울 아파트 전셋값은 올해 누적 9.78% 올라 국토부가 연내 전월세 안정 추가 대책을 발표할 예정입니다.",
+          source: "매일경제",
+          url: "https://www.mk.co.kr/news/realestate/12232940"
+        },
+        {
+          head: "서울 내 지역별 양극화… 외곽 중저가는 오름폭 둔화",
+          body: "강남·서초 하락세와 달리 성북·서대문 등 강북 14개 자치구는 0.07% 상승세를 유지했으나, 금리 부담으로 오름폭은 점차 줄어들고 있습니다.",
+          source: "브릿지경제",
+          url: "https://www.viva100.com/article/20261213500410"
+        },
+        {
+          head: "서울 상업용 빌딩 1개월 거래 48건(1.1조) · 우량 만실 빌딩 강세",
+          body: "최근 한 달 서울 빌딩 거래 중 강남은 4건(583억)이며, 역삼역 '더피나클역삼2'처럼 우량 임차인이 채워진 만실 빌딩은 평당 5,940만 원 수준으로 재매각이 추진되고 있습니다.",
+          source: "빌딩로그인",
+          url: "https://bdlogin.co.kr/insight/pinnacle-yeoksam-2-pag-sale-relaunch-2026"
+        },
+        {
+          head: "상가 공실 늘자 SH도 '최대 4개월 렌트프리' 첫 도입",
+          body: "전국 집합상가 공실률이 11.4%까지 오르면서 공공기관인 SH공사까지 임대료 면제 규정을 도입했습니다. 상가 매입 시 공실 위험이 적은 입지와 임차 안정성이 더욱 중요해졌습니다.",
+          source: "조선비즈",
+          url: "https://www.chosun.com/economy/real_estate/2026/12/14/MFSTCYRTMM4GKNRSMI2TQMTBHA/"
+        },
+        {
+          head: "내년 대출 규제 강화 · 한미 금리차 1.00%p 확대",
+          body: "내년 1분기부터 고가·고DSR 대출 위험가중치가 최대 4배로 높아지고 한미 금리차도 1.00%p로 벌어져, 자금 조달과 수익률 점검을 꼼꼼히 따져보셔야 할 때입니다.",
+          source: "연합뉴스TV",
+          url: "https://www.yna.co.kr/view/MYH20261214000800038"
+        }
+      ]
+    }
+  ];
+
+  var ARROW_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.5 8H16v6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  var briefList = document.querySelector('[data-brief-list]');
+  var briefTitleEl = document.querySelector('[data-brief-title]');
+  var briefEyebrowEl = document.querySelector('[data-brief-eyebrow]');
+  var briefBodyEl = document.querySelector('[data-brief-body]');
+
+  var briefs = MORNING_BRIEFS.slice().sort(function (a, b) {
+    if (a.date === b.date) return 0;
+    return a.date < b.date ? 1 : -1;
+  });
+
+  function briefSpan(cls, text) {
+    var s = document.createElement('span');
+    if (cls) s.className = cls;
+    if (text) s.textContent = text;
+    return s;
+  }
+
+  function renderBrief(b) {
+    if (!b) return;
+    if (briefTitleEl) briefTitleEl.textContent = b.date + ' ' + b.title;
+    if (briefEyebrowEl) briefEyebrowEl.textContent = 'Daily Brief · ' + (b.weekday || '아침 브리핑');
+    if (!briefBodyEl) return;
+
+    briefBodyEl.innerHTML = '';
+
+    if (b.line) {
+      var callout = document.createElement('div');
+      callout.className = 'brief-line';
+      var ck = document.createElement('div');
+      ck.className = 'brief-line-k';
+      ck.textContent = '오늘의 한 줄';
+      var ct = document.createElement('p');
+      ct.style.margin = '0';
+      ct.textContent = b.line;
+      callout.appendChild(ck);
+      callout.appendChild(ct);
+      briefBodyEl.appendChild(callout);
+    }
+
+    var list = document.createElement('ol');
+    list.className = 'brief-items';
+
+    (b.items || []).forEach(function (it, i) {
+      var li = document.createElement('li');
+      li.className = 'brief-item';
+
+      var num = briefSpan('brief-num', (i + 1 < 10 ? '0' : '') + (i + 1));
+
+      var h = document.createElement('h3');
+      h.className = 'brief-h';
+      h.textContent = it.head;
+
+      var p = document.createElement('p');
+      p.className = 'brief-p';
+      p.textContent = it.body;
+
+      li.appendChild(num);
+      li.appendChild(h);
+      li.appendChild(p);
+
+      if (it.url) {
+        var a = document.createElement('a');
+        a.className = 'brief-src';
+        a.href = it.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.appendChild(briefSpan('k', '출처'));
+        a.appendChild(briefSpan('', it.source || '원문'));
+        a.appendChild(briefSpan('k', '원문 보기'));
+        a.insertAdjacentHTML('beforeend', ARROW_ICON);
+        li.appendChild(a);
+      }
+
+      list.appendChild(li);
+    });
+
+    briefBodyEl.appendChild(list);
+
+    var fine = document.createElement('p');
+    fine.className = 'brief-fine';
+    fine.textContent = '각 소식은 보도 내용을 요약한 참고 자료입니다. 금액·금리·면적 등 계약에 영향을 주는 수치는 원문과 계약 전 확인을 권합니다.';
+    briefBodyEl.appendChild(fine);
+
+    briefBodyEl.scrollTop = 0;
+  }
+
+  if (briefList) {
+    briefs.forEach(function (b, i) {
+      var li = document.createElement('li');
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'brief-row';
+      btn.setAttribute('data-brief', String(i));
+      btn.setAttribute('aria-label', b.date + ' ' + b.title + ' 상세 보기');
+
+      var main = briefSpan('brief-main');
+
+      var title = briefSpan('brief-title');
+      title.appendChild(briefSpan('brief-date', b.date));
+      title.appendChild(document.createTextNode(' ' + b.title));
+
+      var meta = briefSpan('brief-meta');
+      if (i === 0) meta.appendChild(briefSpan('brief-pill', '최신'));
+
+      var bits = [];
+      if (b.weekday) bits.push(b.weekday);
+      bits.push('소식 ' + (b.items ? b.items.length : 0) + '건');
+      bits.push('오늘의 한 줄');
+      bits.forEach(function (t, k) {
+        if (k) {
+          var dot = briefSpan('brief-dot');
+          dot.setAttribute('aria-hidden', 'true');
+          meta.appendChild(dot);
+        }
+        meta.appendChild(briefSpan('', t));
+      });
+
+      main.appendChild(title);
+      main.appendChild(meta);
+
+      var go = briefSpan('brief-go');
+      go.setAttribute('aria-hidden', 'true');
+      go.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+      btn.appendChild(main);
+      btn.appendChild(go);
+      li.appendChild(btn);
+      briefList.appendChild(li);
+    });
+
+    briefList.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-brief]');
+      if (!btn) return;
+      var b = briefs[Number(btn.getAttribute('data-brief'))];
+      if (!b) return;
+      renderBrief(b);
+      openModal('briefModal');
+    });
+  }
 })();
 </script>
 </body>
