@@ -2549,7 +2549,7 @@
     <div class="sheet-head">
       <div>
         <p class="eyebrow" data-brief-eyebrow>Daily Brief · 아침 브리핑</p>
-        <h2 id="briefTitle" data-brief-title>26.12.14 아침 부동산·금융 한눈에 보기</h2>
+        <h2 id="briefTitle" data-brief-title>[26.12.14(월) 아침부동산ㆍ금융한눈에 보기]-리얼부동산</h2>
       </div>
       <button class="sheet-close" type="button" data-close aria-label="아침 브리핑 닫기">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -2723,7 +2723,7 @@
     {
       date: "26.12.14",
       weekday: "월요일",
-      title: "아침 부동산·금융 한눈에 보기",
+      title: "아침부동산ㆍ금융한눈에 보기",
       line: "주거용과 상업용 모두 우량 입지·안정적 임차 여부에 따라 양극화가 깊어지고 있습니다.",
       items: [
         {
@@ -2785,9 +2785,41 @@
     return s;
   }
 
+  /* ---------- 브리핑 제목 표기 ----------
+     화면 표기는 [26.12.14(월) 아침부동산ㆍ금융한눈에 보기]-리얼부동산 한 가지 형식입니다.
+     date는 정렬 키로만 쓰고, weekday는 '월요일'처럼 저장해 표기에서는 '(월)'로 줄입니다.
+     새 날짜를 추가할 때 date·weekday만 채우면 title은 기본값으로 채워집니다. */
+  var BRIEF_TITLE_DEFAULT = '아침부동산ㆍ금융한눈에 보기';
+  var BRIEF_BRAND = '리얼부동산';
+
+  function briefWeekdayShort(b) {
+    var w = (b.weekday || '').replace(/\s+/g, '');
+    return w ? w.charAt(0) : '';
+  }
+
+  function briefDateLabel(b) {
+    var wd = briefWeekdayShort(b);
+    return '[' + b.date + (wd ? '(' + wd + ')' : '');
+  }
+
+  function briefRestLabel(b) {
+    return ' ' + (b.title || BRIEF_TITLE_DEFAULT) + ']-' + BRIEF_BRAND;
+  }
+
+  function briefLabel(b) {
+    return briefDateLabel(b) + briefRestLabel(b);
+  }
+
+  function renderBriefTitle(el, b) {
+    if (!el) return;
+    el.textContent = '';
+    el.appendChild(briefSpan('brief-date', briefDateLabel(b)));
+    el.appendChild(document.createTextNode(briefRestLabel(b)));
+  }
+
   function renderBrief(b) {
     if (!b) return;
-    if (briefTitleEl) briefTitleEl.textContent = b.date + ' ' + b.title;
+    if (briefTitleEl) renderBriefTitle(briefTitleEl, b);
     if (briefEyebrowEl) briefEyebrowEl.textContent = 'Daily Brief · ' + (b.weekday || '아침 브리핑');
     if (!briefBodyEl) return;
 
@@ -2862,13 +2894,13 @@
       btn.type = 'button';
       btn.className = 'brief-row';
       btn.setAttribute('data-brief', String(i));
-      btn.setAttribute('aria-label', b.date + ' ' + b.title + ' 상세 보기');
+      btn.setAttribute('aria-label', briefLabel(b) + ' 상세 보기');
 
       var main = briefSpan('brief-main');
 
       var title = briefSpan('brief-title');
-      title.appendChild(briefSpan('brief-date', b.date));
-      title.appendChild(document.createTextNode(' ' + b.title));
+      title.appendChild(briefSpan('brief-date', briefDateLabel(b)));
+      title.appendChild(document.createTextNode(briefRestLabel(b)));
 
       var meta = briefSpan('brief-meta');
       if (i === 0) meta.appendChild(briefSpan('brief-pill', '최신'));
