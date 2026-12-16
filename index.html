@@ -444,9 +444,10 @@
     border-radius:999px;
     padding:9px 16px;
     min-height:40px;
-    font-size:13.5px;
-    font-weight:600;
-    color:var(--ink-soft);
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:var(--ink);
     cursor:pointer;
     white-space:nowrap;
     transition:background-color .16s ease, color .16s ease, border-color .16s ease;
@@ -459,13 +460,14 @@
     box-shadow:0 8px 18px -14px rgba(67,16,28,.9);
   }
   @media (prefers-color-scheme: dark){
+    .tab{color:#EDE6DC;border-color:var(--line-strong)}
     .tab:hover{border-color:var(--gold);color:var(--gold)}
     .tab[aria-selected="true"]{background:var(--burgundy);border-color:var(--burgundy);color:#FDF8F1}
   }
   .tab .tab-count{
     font-family:var(--font-num);
     font-size:11.5px;
-    opacity:.66;
+    opacity:.72;
     margin-left:5px;
   }
 
@@ -1609,6 +1611,22 @@
     scroll-margin-top:10px;
   }
   .brief-sec .sec-head{margin-bottom:14px}
+  /* 이 섹션의 설명 줄만 눈에 바로 들어오게 굵고 진하게 (다른 섹션 .sec-note는 그대로) */
+  .brief-sec .sec-note{
+    margin-top:8px;
+    font-size:14.6px;
+    font-weight:700;
+    line-height:1.76;
+    letter-spacing:-.005em;
+    color:var(--ink);
+    word-break:keep-all;
+  }
+  @media (prefers-color-scheme: dark){
+    .brief-sec .sec-note{color:#EDE6DC}
+  }
+  @media (max-width:420px){
+    .brief-sec .sec-note{font-size:14px;line-height:1.74}
+  }
   .brief-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
   .brief-row{
     width:100%;
@@ -2081,7 +2099,7 @@
       <div class="tabs" role="tablist" aria-label="물건 종류별 매물 분류">
         <button class="tab" role="tab" id="tab-all" data-tab="전체" aria-selected="true" aria-controls="listing-results">전체</button>
         <button class="tab" role="tab" id="tab-commercial" data-tab="상업용빌딩" aria-selected="false" aria-controls="listing-results" tabindex="-1">상업용빌딩<span class="tab-count">1</span></button>
-        <button class="tab" role="tab" id="tab-building" data-tab="꼬마빌딩·통건물" aria-selected="false" aria-controls="listing-results" tabindex="-1">꼬마빌딩·통건물<span class="tab-count">1</span></button>
+        <button class="tab" role="tab" id="tab-building" data-tab="꼬마빌딩" aria-selected="false" aria-controls="listing-results" tabindex="-1">꼬마빌딩<span class="tab-count">1</span></button>
         <button class="tab" role="tab" id="tab-store" data-tab="상가" aria-selected="false" aria-controls="listing-results" tabindex="-1">상가<span class="tab-count">1</span></button>
         <button class="tab" role="tab" id="tab-office" data-tab="오피스" aria-selected="false" aria-controls="listing-results" tabindex="-1">오피스</button>
         <button class="tab" role="tab" id="tab-land" data-tab="토지" aria-selected="false" aria-controls="listing-results" tabindex="-1">토지<span class="tab-count">1</span></button>
@@ -2162,7 +2180,7 @@
       </article>
 
       <!-- ===== 등록 매물 · 제주 조천읍 북촌리 근생·주택 ===== -->
-      <article class="card" data-cat="꼬마빌딩·통건물" data-detail="detailJeju">
+      <article class="card" data-cat="꼬마빌딩" data-detail="detailJeju">
         <div class="card-media">
           <img src="jeju-front.jpg" alt="제주시 조천읍 북촌리 바닷가 근생·주택 정면 전경" width="1536" height="2048">
           <span class="media-tag">
@@ -2173,7 +2191,7 @@
 
         <div class="card-body">
           <ul class="badges">
-            <li class="badge badge-cat">꼬마빌딩·통건물</li>
+            <li class="badge badge-cat">꼬마빌딩</li>
             <li class="badge badge-key">고수익률 8.81%</li>
             <li class="badge">1·2층 분리 운영</li>
             <li class="badge badge-date">확인 2026.12.12</li>
@@ -2440,7 +2458,7 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16M6 20V7.5L12 4l6 3.5V20M9.5 20v-4.5h5V20M9.5 11h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </span>
           <div>
-            <p class="notice-cat" data-notice-cat>꼬마빌딩·통건물</p>
+            <p class="notice-cat" data-notice-cat>꼬마빌딩</p>
             <h3>매도인 요청으로 비공개로만 진행합니다</h3>
           </div>
         </div>
@@ -2798,7 +2816,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailJejuTitle" tabindex="-1">
     <div class="sheet-head">
       <div>
-        <p class="eyebrow">꼬마빌딩·통건물 · 제주 조천읍 북촌리</p>
+        <p class="eyebrow">꼬마빌딩 · 제주 조천읍 북촌리</p>
         <h2 id="detailJejuTitle">제주 조천읍 북촌리 · 바닷가 근생·주택 매매</h2>
       </div>
       <button class="sheet-close" type="button" data-close aria-label="상세 보기 닫기">
@@ -3053,7 +3071,7 @@
       notice.hidden = isBuilding || shown > 0;
       if (!isBuilding && shown === 0 && noticeCat) {
         noticeCat.textContent = (cat === '전체')
-          ? '상업용빌딩 · 꼬마빌딩·통건물 · 오피스 · 토지'
+          ? '상업용빌딩 · 꼬마빌딩 · 오피스 · 토지'
           : cat;
       }
     }
