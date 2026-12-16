@@ -39,6 +39,8 @@
     --ivory:#FAF8F5;
     --paper:#FFFFFF;
     --paper-2:#F2ECE3;
+    --cream-deep:#E9DFCF;
+    --cream-hover:#E2D6C2;
     --ink:#1C1917;
     --ink-soft:#3A3330;
     --muted:#6B615B;
@@ -65,6 +67,8 @@
       --ivory:#131010;
       --paper:#1C1917;
       --paper-2:#241F1D;
+      --cream-deep:#241F1D;
+      --cream-hover:#2B2523;
       --ink:#F4EFE7;
       --ink-soft:#DED7CD;
       --muted:#A79E96;
@@ -341,7 +345,7 @@
     justify-content:center;
     min-height:38px;
     padding:7px 14px;
-    background:var(--paper-2);
+    background:var(--cream-deep);
     border:1px solid var(--line-strong);
     border-radius:10px;
     font-size:14px;
@@ -355,7 +359,7 @@
   }
   .topnav-links a:hover,
   .topnav-links a:focus-visible{
-    background:var(--paper);
+    background:var(--cream-hover);
     border-color:var(--burgundy);
     color:var(--burgundy);
   }
@@ -365,10 +369,26 @@
     border-color:var(--burgundy);
     color:#FDF8F1;
   }
+  /* 지금 보고 있는 섹션: 매물 분류 탭의 선택 상태와 같은 시각 언어(짙은 밤색 + 흰 글자) */
+  .topnav-links a[aria-current="true"],
+  .topnav-links a.is-active{
+    background:var(--burgundy);
+    border-color:var(--burgundy);
+    color:#FDF8F1;
+    box-shadow:0 8px 18px -14px rgba(67,16,28,.9);
+  }
+  .topnav-links a[aria-current="true"]:hover,
+  .topnav-links a[aria-current="true"]:focus-visible,
+  .topnav-links a.is-active:hover,
+  .topnav-links a.is-active:focus-visible{
+    background:var(--burgundy-ink);
+    border-color:var(--burgundy-ink);
+    color:#FDF8F1;
+  }
   @media (prefers-color-scheme: dark){
     .topnav-links a:hover,
     .topnav-links a:focus-visible{
-      background:#2B2523;
+      background:var(--cream-hover);
       border-color:var(--gold);
       color:var(--gold);
     }
@@ -376,6 +396,21 @@
     .topnav-links a:active{
       background:var(--burgundy);
       border-color:var(--burgundy);
+      color:#FDF8F1;
+    }
+    .topnav-links a[aria-current="true"],
+    .topnav-links a.is-active{
+      background:var(--burgundy);
+      border-color:var(--burgundy);
+      color:#FDF8F1;
+      box-shadow:0 8px 18px -14px rgba(0,0,0,.75);
+    }
+    .topnav-links a[aria-current="true"]:hover,
+    .topnav-links a[aria-current="true"]:focus-visible,
+    .topnav-links a.is-active:hover,
+    .topnav-links a.is-active:focus-visible{
+      background:var(--burgundy-ink);
+      border-color:var(--burgundy-ink);
       color:#FDF8F1;
     }
   }
@@ -1649,7 +1684,8 @@
   .brief-sec .sec-note{
     margin:14px 0 0;
     padding:14px 16px 14px 18px;
-    background:var(--paper-2);
+    /* 안내 카드 크림색을 한 단계 진하게 (#F2ECE3 → #E9DFCF). 글자 대비 13:1 유지 */
+    background:var(--cream-deep);
     border:1px solid var(--line);
     border-left:4px solid var(--gold);
     border-radius:var(--r-md);
@@ -2088,11 +2124,11 @@
   <div class="wrap topnav-inner">
     <span class="topnav-brand">리얼부동산</span>
     <ul class="topnav-links">
-      <li><a href="#morning-briefs">브리핑</a></li>
-      <li><a href="#listings">매물 안내</a></li>
-      <li><a href="#greeting">인사말</a></li>
-      <li><a href="#process">프로세스</a></li>
-      <li><a href="#visit">오시는 길</a></li>
+      <li><a href="#morning-briefs" data-target="#morning-briefs">브리핑</a></li>
+      <li><a href="#listings" data-target="#listings">매물 안내</a></li>
+      <li><a href="#greeting" data-target="#greeting">인사말</a></li>
+      <li><a href="#process" data-target="#process">프로세스</a></li>
+      <li><a href="https://map.naver.com/p/entry/place/2099323012" target="_blank" rel="noopener noreferrer" data-target="#visit" aria-label="오시는 길 — 네이버 지도에서 열기(새 창)">오시는 길</a></li>
     </ul>
     <a class="topnav-call" href="tel:02-535-3473">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 3.5h2.2l1.6 3.9-2 1.3a12.4 12.4 0 0 0 5 5l1.3-2 3.9 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4A16.6 16.6 0 0 1 4.1 6.1 2.4 2.4 0 0 1 6.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
@@ -2149,8 +2185,8 @@
   <div class="tabs-wrap">
     <div class="wrap">
       <div class="tabs" role="tablist" aria-label="물건 종류별 매물 분류">
-        <button class="tab" role="tab" id="tab-all" data-tab="전체" aria-selected="true" aria-controls="listing-results">전체</button>
-        <button class="tab" role="tab" id="tab-commercial" data-tab="상업용빌딩" aria-selected="false" aria-controls="listing-results" tabindex="-1">상업용빌딩<span class="tab-count">1</span></button>
+        <button class="tab" role="tab" id="tab-all" data-tab="전체" aria-selected="false" aria-controls="listing-results" tabindex="-1">전체</button>
+        <button class="tab" role="tab" id="tab-commercial" data-tab="상업용빌딩" aria-selected="true" aria-controls="listing-results">상업용빌딩<span class="tab-count">1</span></button>
         <button class="tab" role="tab" id="tab-building" data-tab="꼬마빌딩" aria-selected="false" aria-controls="listing-results" tabindex="-1">꼬마빌딩<span class="tab-count">1</span></button>
         <button class="tab" role="tab" id="tab-store" data-tab="상가" aria-selected="false" aria-controls="listing-results" tabindex="-1">상가<span class="tab-count">1</span></button>
         <button class="tab" role="tab" id="tab-office" data-tab="오피스" aria-selected="false" aria-controls="listing-results" tabindex="-1">오피스</button>
@@ -2168,12 +2204,12 @@
     </div>
 
     <p class="result-line" aria-live="polite">
-      <span>현재 분류 · <b data-current>전체</b></span>
-      <span data-count-wrap>매물 <b data-count>5</b>건</span>
-      <span class="r-match" data-match-wrap hidden>비공개 · 오프마켓 진행</span>
+      <span>현재 분류 · <b data-current>상업용빌딩</b></span>
+      <span data-count-wrap>매물 <b data-count>1</b>건</span>
+      <span class="r-match" data-match-wrap>비공개 · 오프마켓 진행</span>
     </p>
 
-    <div class="grid" data-grid id="listing-results" role="tabpanel" aria-labelledby="tab-all">
+    <div class="grid" data-grid id="listing-results" role="tabpanel" aria-labelledby="tab-commercial">
 
       <!-- ===== 등록 매물 · 제주 조천 함덕리 신축 공장·기숙사 ===== -->
       <article class="card" data-cat="공장·창고" data-detail="detailFactory">
@@ -2456,7 +2492,7 @@
       </article>
 
       <!-- ===== 상업용빌딩 전용 안내 ===== -->
-      <section class="bpanel" data-building-panel aria-label="중대형 상업용빌딩 비공개 매물 현황" hidden>
+      <section class="bpanel" data-building-panel aria-label="중대형 상업용빌딩 비공개 매물 현황">
         <div>
           <p class="eyebrow">Off-Market · 일반상업지역 비공개 매물</p>
           <h3 class="bpanel-title">매도인 요청으로 비공개로만<br>진행하는 강남·서초 상업용 빌딩 7건</h3>
@@ -3157,7 +3193,8 @@
     });
   });
 
-  apply('전체');
+  /* 처음 화면은 '상업용빌딩' 분류가 선택된 상태로 시작한다. */
+  apply('상업용빌딩');
 
   /* ---------- 상세 모달 ---------- */
   var modals = {};
@@ -4054,5 +4091,55 @@
 })();
 </script>
 <!-- ==ADMIN_BLOCK_END== -->
+<script>
+/* 상단 메뉴: 지금 화면에 보이는 섹션의 메뉴만 짙은 밤색으로 채운다. */
+(function () {
+  "use strict";
+  var links = Array.prototype.slice.call(document.querySelectorAll('.topnav-links a[data-target]'));
+  if (!links.length) return;
+  var items = links.map(function (a) {
+    return { a: a, sec: document.querySelector(a.getAttribute('data-target')) };
+  }).filter(function (it) { return !!it.sec; });
+  var current = null;
+
+  function setActive(it) {
+    if (current === it) return;
+    current = it;
+    items.forEach(function (x) {
+      var on = x === it;
+      if (on) {
+        x.a.setAttribute('aria-current', 'true');
+        x.a.classList.add('is-active');
+      } else {
+        x.a.removeAttribute('aria-current');
+        x.a.classList.remove('is-active');
+      }
+    });
+  }
+
+  function update() {
+    var probe = window.scrollY + Math.max(90, window.innerHeight * 0.28);
+    var found = null;
+    items.forEach(function (it) {
+      var top = it.sec.getBoundingClientRect().top + window.scrollY;
+      if (top <= probe) found = it;
+    });
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom) found = items[items.length - 1];
+    setActive(found);
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () { ticking = false; update(); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  window.addEventListener('load', update);
+  update();
+})();
+</script>
 </body>
 </html>
