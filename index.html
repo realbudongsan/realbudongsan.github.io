@@ -61,6 +61,7 @@
     --font-display:'Hahmlet','Pretendard',serif;
     --font-body:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
     --font-num:'JetBrains Mono','Pretendard',monospace;
+    --topnav-h:55px;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -104,6 +105,7 @@
     line-height:1.62;
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
+    overflow-x:clip;
     padding-bottom:calc(76px + env(safe-area-inset-bottom));
   }
   img{max-width:100%;display:block;height:auto}
@@ -295,8 +297,9 @@
 
   /* ---------- top menu ---------- */
   .topnav{
-    position:relative;
-    z-index:30;
+    position:sticky;
+    top:0;
+    z-index:40;
     background:var(--paper);
     border-bottom:1px solid var(--line);
   }
@@ -432,11 +435,17 @@
   @media (min-width:760px){ .topnav-call{display:inline-flex} }
   @media (max-width:559px){
     .topnav-brand{display:none}
-    .topnav-links{width:100%;justify-content:space-between;gap:5px}
-    .topnav-links a{min-height:36px;padding:6px 9px;font-size:12.5px;letter-spacing:-.02em}
+    .topnav-links{width:100%;justify-content:space-between;gap:4px}
+    .topnav-links a{min-height:36px;padding:6px 8px;font-size:12.5px;letter-spacing:-.02em}
+  }
+  @media (max-width:420px){
+    .topnav-inner{padding-block:6px}
+    .topnav-links{gap:3px}
+    .topnav-links a{min-height:34px;padding:6px 5px;font-size:12px;letter-spacing:-.03em;border-radius:9px}
   }
   @media (max-width:359px){
-    .topnav-links a{padding:6px 7px;font-size:12px}
+    .topnav-links{gap:2px}
+    .topnav-links a{padding:6px 4px;font-size:11.5px}
   }
 
   /* ---------- lede ---------- */
@@ -484,11 +493,12 @@
   }
 
   /* ---------- listings ---------- */
-  .listings-sec{scroll-margin-top:10px}
+  /* 매물 섹션은 이동 직후 탭바가 상단 메뉴 바로 아래에 붙도록 1px 안쪽(겹침은 고정 탭바 뒤로 숨김)으로 잡는다 */
+  .listings-sec{scroll-margin-top:calc(var(--topnav-h,55px) - 1px)}
   .tabs-wrap{
     position:sticky;
-    top:0;
-    z-index:40;
+    top:var(--topnav-h,55px);
+    z-index:35;
     background:var(--ivory);
     background:color-mix(in srgb, var(--ivory) 88%, transparent);
     backdrop-filter:blur(10px);
@@ -946,7 +956,7 @@
     background:var(--paper);
     border-top:1px solid var(--line);
     border-bottom:1px solid var(--line);
-    scroll-margin-top:10px;
+    scroll-margin-top:calc(var(--topnav-h,55px) + 12px);
   }
   .greeting-inner{display:grid;gap:clamp(24px,4vw,40px)}
   @media (min-width:900px){
@@ -1050,7 +1060,7 @@
   /* ---------- 업무 프로세스 ---------- */
   .process{
     padding-block:clamp(34px,6vw,66px);
-    scroll-margin-top:10px;
+    scroll-margin-top:calc(var(--topnav-h,55px) + 12px);
   }
   .proc-grid{
     display:grid;
@@ -1145,7 +1155,7 @@
     color:#F7F1E8;
     border-top:3px solid transparent;
     border-image:linear-gradient(90deg,rgba(180,146,90,0),#B4925A 30%,#E3D3B6 50%,#B4925A 70%,rgba(180,146,90,0)) 1;
-    scroll-margin-top:10px;
+    scroll-margin-top:calc(var(--topnav-h,55px) + 12px);
   }
   .closing-inner{
     padding-block:clamp(26px,5vw,42px);
@@ -1677,7 +1687,7 @@
     background:var(--paper);
     border-top:1px solid var(--line);
     border-bottom:1px solid var(--line);
-    scroll-margin-top:10px;
+    scroll-margin-top:calc(var(--topnav-h,55px) + 12px);
   }
   .brief-sec .sec-head{margin-bottom:14px}
   /* 이 섹션의 설명 줄만 최신 기사 카드와 같은 카드형 박스로 (다른 섹션 .sec-note는 그대로) */
@@ -4092,6 +4102,26 @@
 </script>
 <!-- ==ADMIN_BLOCK_END== -->
 <script>
+/* 고정 상단 메뉴의 실제 높이를 --topnav-h에 반영한다(매물 탭바 위치·섹션 이동 여백에 사용). */
+(function () {
+  "use strict";
+  var nav = document.querySelector('.topnav');
+  if (!nav) return;
+  var last = -1;
+  function sync() {
+    var h = Math.round(nav.getBoundingClientRect().height * 100) / 100;
+    if (h === last) return;
+    last = h;
+    document.documentElement.style.setProperty('--topnav-h', h + 'px');
+  }
+  sync();
+  window.addEventListener('resize', sync);
+  window.addEventListener('orientationchange', sync);
+  window.addEventListener('load', sync);
+  if (window.ResizeObserver) new ResizeObserver(sync).observe(nav);
+})();
+</script>
+<script>
 /* 내부 섹션 이동(상단 메뉴·본문 버튼): 스르륵 스크롤 없이 한 번에 목표 위치로 이동한다. */
 (function () {
   "use strict";
@@ -4157,7 +4187,8 @@
   }
 
   function update() {
-    var probe = window.scrollY + Math.max(90, window.innerHeight * 0.28);
+    var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topnav-h')) || 0;
+    var probe = window.scrollY + navH + Math.max(24, window.innerHeight * 0.24);
     var found = null;
     items.forEach(function (it) {
       var top = it.sec.getBoundingClientRect().top + window.scrollY;
