@@ -88,7 +88,7 @@
 
   *,*::before,*::after{box-sizing:border-box}
   [hidden]{display:none !important}
-  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:auto}
   @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
   body{
     margin:0;
@@ -4092,6 +4092,45 @@
 </script>
 <!-- ==ADMIN_BLOCK_END== -->
 <script>
+/* 내부 섹션 이동(상단 메뉴·본문 버튼): 스르륵 스크롤 없이 한 번에 목표 위치로 이동한다. */
+(function () {
+  "use strict";
+  function jumpTo(target) {
+    var margin = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - margin;
+    var y = Math.max(0, Math.round(top));
+    try {
+      window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+    } catch (err) {
+      window.scrollTo(0, y);
+    }
+    if (window.__realTopnavUpdate) window.__realTopnavUpdate();
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var t = e.target;
+    var a = t && t.closest ? t.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (!href || href === '#') return;
+    var id = href.slice(1);
+    var target;
+    try { target = document.getElementById(decodeURIComponent(id)); } catch (err) { target = document.getElementById(id); }
+    if (!target) return;
+    e.preventDefault();
+    jumpTo(target);
+    try {
+      if (location.hash !== href) history.pushState(null, '', href);
+    } catch (err) {}
+  });
+  window.addEventListener('hashchange', function () {
+    var id = location.hash ? location.hash.slice(1) : '';
+    var target = id && document.getElementById(id);
+    if (target) jumpTo(target);
+  });
+})();
+</script>
+<script>
 /* 상단 메뉴: 지금 화면에 보이는 섹션의 메뉴만 짙은 밤색으로 채운다. */
 (function () {
   "use strict";
@@ -4138,6 +4177,7 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   window.addEventListener('load', update);
+  window.__realTopnavUpdate = update;
   update();
 })();
 </script>
