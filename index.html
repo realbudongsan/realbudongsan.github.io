@@ -1686,6 +1686,194 @@
   .brief-row:hover .brief-go{color:var(--burgundy)}
   @media (prefers-color-scheme: dark){ .brief-row:hover .brief-go{color:var(--gold)} }
 
+  /* 지난 기사 보기 토글 · 스크롤 목록 · 월별 묶음 */
+  .brief-panel{display:grid;min-width:0}
+  .brief-toggle{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-width:0;
+    margin-top:10px;
+    padding:13px 16px;
+    font:inherit;
+    font-family:var(--font-display);
+    font-size:13.6px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    line-height:1.4;
+    color:var(--burgundy);
+    background:color-mix(in srgb, var(--gold) 13%, var(--paper-2));
+    border:1px solid color-mix(in srgb, var(--gold) 58%, var(--line));
+    border-radius:var(--r-md);
+    cursor:pointer;
+    transition:background .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .brief-toggle:hover{
+    background:color-mix(in srgb, var(--gold) 24%, var(--paper-2));
+    border-color:var(--gold);
+  }
+  .brief-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .brief-toggle .brief-toggle-hint{
+    font-family:var(--font-body);
+    font-size:11.4px;
+    font-weight:600;
+    letter-spacing:0;
+    color:var(--muted);
+  }
+  .brief-toggle svg{flex:none;transition:transform .2s ease}
+  .brief-toggle[aria-expanded="true"]{
+    color:#FDF8F1;
+    background:var(--burgundy);
+    border-color:var(--burgundy);
+  }
+  .brief-toggle[aria-expanded="true"]:hover{
+    background:var(--burgundy-ink);
+    border-color:var(--burgundy-ink);
+  }
+  .brief-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+  @media (prefers-color-scheme: dark){
+    .brief-toggle{color:var(--gold)}
+    .brief-toggle[aria-expanded="true"]{color:#FDF8F1;background:var(--burgundy);border-color:color-mix(in srgb, var(--gold) 40%, var(--burgundy))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .brief-toggle,.brief-toggle svg{transition:none}
+  }
+
+  .brief-past{display:grid;gap:10px;margin-top:10px;min-width:0}
+  .brief-past-block{
+    min-width:0;
+    padding:12px 12px 11px;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:var(--r-md);
+  }
+  .brief-group-k{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:7px;
+    margin:0 0 9px;
+    font-family:var(--font-display);
+    font-size:11.4px;
+    font-weight:700;
+    letter-spacing:.02em;
+    line-height:1.5;
+    color:var(--burgundy);
+  }
+  .brief-group-k::before{content:"";width:12px;height:1.5px;background:var(--gold);display:block;flex:none}
+  .brief-group-sub{
+    font-family:var(--font-body);
+    font-size:10.8px;
+    font-weight:600;
+    letter-spacing:0;
+    color:var(--muted);
+  }
+  @media (prefers-color-scheme: dark){ .brief-group-k{color:var(--gold)} }
+
+  .brief-scroll{
+    list-style:none;
+    margin:0;
+    padding:0 3px 0 0;
+    display:grid;
+    gap:8px;
+    max-height:min(292px, 46vh);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+    scrollbar-color:color-mix(in srgb, var(--gold) 62%, var(--line)) transparent;
+  }
+  .brief-scroll:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:var(--r-sm)}
+  .brief-scroll::-webkit-scrollbar{width:6px}
+  .brief-scroll::-webkit-scrollbar-track{background:transparent}
+  .brief-scroll::-webkit-scrollbar-thumb{
+    background:color-mix(in srgb, var(--gold) 58%, var(--line));
+    border-radius:999px;
+  }
+
+  .brief-row.is-compact{padding:11px 13px;gap:10px}
+  .brief-row.is-compact .brief-title{font-size:13.6px}
+  .brief-row.is-compact .brief-main{gap:4px}
+
+  .brief-months{list-style:none;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+  .brief-month-item{min-width:0}
+  .brief-month-btn{
+    width:100%;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto 14px;
+    align-items:center;
+    gap:9px;
+    min-width:0;
+    padding:11px 13px;
+    font:inherit;
+    text-align:left;
+    color:inherit;
+    background:var(--paper);
+    border:1px solid color-mix(in srgb, var(--gold) 36%, var(--line));
+    border-radius:var(--r-sm);
+    cursor:pointer;
+    transition:background .16s ease, border-color .16s ease;
+  }
+  .brief-month-btn:hover{
+    background:color-mix(in srgb, var(--gold) 10%, var(--paper));
+    border-color:var(--gold);
+  }
+  .brief-month-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .brief-month-main{display:grid;gap:2px;min-width:0}
+  .brief-month-label{
+    font-family:var(--font-display);
+    font-size:13.4px;
+    font-weight:700;
+    letter-spacing:-.015em;
+    line-height:1.45;
+    color:var(--ink);
+    word-break:keep-all;
+  }
+  .brief-month-sub{
+    font-size:10.8px;
+    line-height:1.5;
+    color:var(--muted);
+    word-break:keep-all;
+  }
+  .brief-badge{
+    flex:none;
+    padding:2px 8px;
+    border-radius:999px;
+    font-family:var(--font-num);
+    font-size:10.4px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    line-height:1.6;
+    color:#FDF8F1;
+    background:var(--burgundy);
+  }
+  @media (prefers-color-scheme: dark){ .brief-badge{background:var(--gold);color:#2A1B10} }
+  .brief-month-btn svg{flex:none;color:var(--gold-ink);transition:transform .2s ease}
+  .brief-month-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .brief-month-btn[aria-expanded="true"]{border-color:color-mix(in srgb, var(--gold) 60%, var(--line))}
+  @media (prefers-color-scheme: dark){ .brief-month-btn svg{color:var(--gold)} }
+  .brief-month-body{
+    list-style:none;
+    margin:8px 0 2px;
+    padding:2px 0 2px 10px;
+    display:grid;
+    gap:7px;
+    min-width:0;
+    border-left:2px solid color-mix(in srgb, var(--gold) 45%, var(--line));
+  }
+  @media (prefers-reduced-motion:reduce){
+    .brief-month-btn,.brief-month-btn svg{transition:none}
+  }
+  .brief-past-note{
+    margin:0;
+    padding:0 2px;
+    font-size:10.8px;
+    line-height:1.6;
+    color:var(--muted);
+  }
+
   /* 모달 본문 */
   .brief-line{
     margin:0 0 16px;
@@ -1850,18 +2038,40 @@
   </div>
 </section>
 
-<!-- ===== 아침 부동산·금융 한눈에 보기 ===== -->
+<!-- ===== 부동산·금융 한눈에 보기 ===== -->
 <section class="brief-sec" id="morning-briefs">
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Daily Brief · 아침 브리핑</p>
-      <h2>아침 부동산·금융 한눈에 보기</h2>
-      <p class="sec-note">매일 아침 고객님께 보내 드리는 부동산·금융 소식입니다. 날짜와 제목을 누르면 그날의 소식 6건과 각 기사 출처·원문 링크를 다시 보실 수 있습니다.</p>
+      <h2>부동산ㆍ금융 한눈에 보기</h2>
+      <p class="sec-note">매일 아침 고객님께 보내 드리는 부동산·금융 소식입니다. 첫 화면에는 가장 최근 소식 1건만 보이고, 지난 기사는 [지난 기사 보기]에서 날짜별로 다시 보실 수 있습니다.</p>
     </div>
 
-    <ul class="brief-list" data-brief-list aria-label="날짜별 아침 부동산·금융 브리핑">
-      <!-- 브리핑 항목은 이 페이지 아래 스크립트의 MORNING_BRIEFS 배열에서 생성됩니다. -->
-    </ul>
+    <div class="brief-panel" data-brief-panel>
+      <ul class="brief-list" data-brief-latest aria-label="가장 최근 부동산·금융 브리핑">
+        <!-- 최신 기사 1건은 이 페이지 아래 스크립트의 MORNING_BRIEFS 배열에서 생성됩니다. -->
+      </ul>
+
+      <button class="brief-toggle" type="button" data-brief-toggle aria-expanded="false" aria-controls="briefPast" hidden>
+        <span class="brief-toggle-k" data-brief-toggle-label>지난 기사 보기</span>
+        <span class="brief-toggle-hint" data-brief-toggle-hint>(최근·월별)</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="brief-past" id="briefPast" data-brief-past hidden>
+        <div class="brief-past-block" data-brief-recent-block hidden>
+          <p class="brief-group-k">최근 1개월 지난 기사<span class="brief-group-sub" data-brief-recent-sub>위아래로 넘겨 보세요</span></p>
+          <ul class="brief-scroll" data-brief-recent tabindex="0" aria-label="최근 1개월 지난 기사 목록"></ul>
+        </div>
+
+        <div class="brief-past-block" data-brief-month-block hidden>
+          <p class="brief-group-k">1개월 이상 지난 기사<span class="brief-group-sub">월별 한눈에 보기</span></p>
+          <ul class="brief-months" data-brief-months aria-label="월별 지난 기사 묶음"></ul>
+        </div>
+
+        <p class="brief-past-note">※ 날짜나 월을 누르면 그날의 소식 6건과 원문 링크가 열립니다.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -2786,7 +2996,7 @@
     <div class="sheet-head">
       <div>
         <p class="eyebrow" data-brief-eyebrow>Daily Brief · 아침 브리핑</p>
-        <h2 id="briefTitle" data-brief-title>[26.12.14(월) 아침부동산ㆍ금융한눈에 보기]-리얼부동산</h2>
+        <h2 id="briefTitle" data-brief-title>[26.12.16(수) 부동산ㆍ금융 한눈에 보기]-리얼부동산</h2>
       </div>
       <button class="sheet-close" type="button" data-close aria-label="아침 브리핑 닫기">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -2953,10 +3163,10 @@
       }
     }
   });
-  /* ---------- 아침 부동산·금융 한눈에 보기 ----------
+  /* ---------- 부동산·금융 한눈에 보기 ----------
      새 날짜의 브리핑은 아래 MORNING_BRIEFS 배열 맨 앞에 통째로 추가합니다.
-     항목에 넣을 값은 date(예: "26.12.15", 정렬 키) · weekday(예: "화요일") · line · items이고,
-     화면 제목은 아래 BRIEF_TITLE로 고정되어 [26.12.15(화) 아침부동산ㆍ금융한눈에 보기]-리얼부동산으로 표시됩니다.
+     항목에 넣을 값은 date(예: "26.12.16", 정렬 키) · weekday(예: "수요일") · line · items이고,
+     화면 제목은 아래 BRIEF_TITLE로 고정되어 [26.12.16(수) 부동산ㆍ금융 한눈에 보기]-리얼부동산으로 표시됩니다.
      (목록은 date 기준 최신순으로 자동 정렬됩니다) */
   var MORNING_BRIEFS = [
     {
@@ -3092,7 +3302,17 @@
 
   var ARROW_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16 16 8M9.5 8H16v6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  var briefList = document.querySelector('[data-brief-list]');
+  var briefPanelEl = document.querySelector('[data-brief-panel]');
+  var briefLatestEl = document.querySelector('[data-brief-latest]');
+  var briefToggleEl = document.querySelector('[data-brief-toggle]');
+  var briefToggleLabelEl = document.querySelector('[data-brief-toggle-label]');
+  var briefToggleHintEl = document.querySelector('[data-brief-toggle-hint]');
+  var briefPastEl = document.querySelector('[data-brief-past]');
+  var briefRecentBlockEl = document.querySelector('[data-brief-recent-block]');
+  var briefRecentSubEl = document.querySelector('[data-brief-recent-sub]');
+  var briefRecentEl = document.querySelector('[data-brief-recent]');
+  var briefMonthBlockEl = document.querySelector('[data-brief-month-block]');
+  var briefMonthsEl = document.querySelector('[data-brief-months]');
   var briefTitleEl = document.querySelector('[data-brief-title]');
   var briefEyebrowEl = document.querySelector('[data-brief-eyebrow]');
   var briefBodyEl = document.querySelector('[data-brief-body]');
@@ -3102,6 +3322,29 @@
     return a.date < b.date ? 1 : -1;
   });
 
+  /* ---------- 날짜 계산 ----------
+     date는 "26.12.16" 형식(정렬 키)이라, 나이 계산·월 묶음에는 실제 날짜로 풀어 씁니다. */
+  var BRIEF_DAY_MS = 86400000;
+  var BRIEF_RECENT_DAYS = 30;
+
+  function briefParseDate(str) {
+    var m = /^\s*(\d{2}|\d{4})\.(\d{1,2})\.(\d{1,2})\s*$/.exec(String(str || ''));
+    if (!m) return null;
+    var y = Number(m[1]);
+    if (y < 100) y += 2000;
+    var d = new Date(y, Number(m[2]) - 1, Number(m[3]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function briefTodayDate() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+
+  function briefDayDiff(from, to) {
+    return Math.round((from.getTime() - to.getTime()) / BRIEF_DAY_MS);
+  }
+
   function briefSpan(cls, text) {
     var s = document.createElement('span');
     if (cls) s.className = cls;
@@ -3110,10 +3353,10 @@
   }
 
   /* ---------- 브리핑 제목 표기 ----------
-     화면 표기는 [26.12.14(월) 아침부동산ㆍ금융한눈에 보기]-리얼부동산 한 가지 형식입니다.
-     date는 정렬 키로만 쓰고, weekday는 '월요일'처럼 저장해 표기에서는 '(월)'로 줄입니다.
+     화면 표기는 [26.12.16(수) 부동산ㆍ금융 한눈에 보기]-리얼부동산 한 가지 형식입니다.
+     date는 정렬 키로만 쓰고, weekday는 '수요일'처럼 저장해 표기에서는 '(수)'로 줄입니다.
      제목 문구는 여기 BRIEF_TITLE로 고정되어 있어, 날짜 항목마다 title을 따로 넣지 않습니다. */
-  var BRIEF_TITLE = '아침부동산ㆍ금융한눈에 보기';
+  var BRIEF_TITLE = '부동산ㆍ금융 한눈에 보기';
   var BRIEF_BRAND = '리얼부동산';
 
   function briefWeekdayShort(b) {
@@ -3210,59 +3453,208 @@
     briefBodyEl.scrollTop = 0;
   }
 
-  if (briefList) {
-    briefs.forEach(function (b, i) {
-      var li = document.createElement('li');
+  /* ---------- 목록 항목 만들기 ---------- */
+  function briefIndexOf(b) {
+    for (var i = 0; i < briefs.length; i++) {
+      if (briefs[i] === b) return i;
+    }
+    return -1;
+  }
 
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'brief-row';
-      btn.setAttribute('data-brief', String(i));
-      btn.setAttribute('aria-label', briefLabel(b) + ' 상세 보기');
+  function buildBriefRow(b, opts) {
+    opts = opts || {};
+    var li = document.createElement('li');
 
-      var main = briefSpan('brief-main');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'brief-row' + (opts.compact ? ' is-compact' : '');
+    btn.setAttribute('data-brief', String(briefIndexOf(b)));
+    btn.setAttribute('aria-label', briefLabel(b) + ' 상세 보기');
 
-      var title = briefSpan('brief-title');
-      title.appendChild(briefSpan('brief-date', briefDateLabel(b)));
-      title.appendChild(document.createTextNode(briefRestLabel(b)));
+    var main = briefSpan('brief-main');
 
-      var meta = briefSpan('brief-meta');
-      if (i === 0) meta.appendChild(briefSpan('brief-pill', '최신'));
+    var title = briefSpan('brief-title');
+    title.appendChild(briefSpan('brief-date', briefDateLabel(b)));
+    title.appendChild(document.createTextNode(briefRestLabel(b)));
 
-      var bits = [];
-      if (b.weekday) bits.push(b.weekday);
-      bits.push('소식 ' + (b.items ? b.items.length : 0) + '건');
-      bits.push('오늘의 한 줄');
-      bits.forEach(function (t, k) {
-        if (k) {
-          var dot = briefSpan('brief-dot');
-          dot.setAttribute('aria-hidden', 'true');
-          meta.appendChild(dot);
-        }
-        meta.appendChild(briefSpan('', t));
+    var meta = briefSpan('brief-meta');
+    if (opts.pill) meta.appendChild(briefSpan('brief-pill', opts.pill));
+
+    var bits = [];
+    if (b.weekday) bits.push(b.weekday);
+    bits.push('소식 ' + (b.items ? b.items.length : 0) + '건');
+    if (opts.latest) bits.push('오늘의 한 줄');
+    bits.forEach(function (t, k) {
+      if (k) {
+        var dot = briefSpan('brief-dot');
+        dot.setAttribute('aria-hidden', 'true');
+        meta.appendChild(dot);
+      }
+      meta.appendChild(briefSpan('', t));
+    });
+
+    main.appendChild(title);
+    main.appendChild(meta);
+
+    var go = briefSpan('brief-go');
+    go.setAttribute('aria-hidden', 'true');
+    go.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    btn.appendChild(main);
+    btn.appendChild(go);
+    li.appendChild(btn);
+    return li;
+  }
+
+  function buildBriefRows(listEl, items, opts) {
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    items.forEach(function (b) {
+      listEl.appendChild(buildBriefRow(b, opts));
+    });
+  }
+
+  /* ---------- 기본 화면(최신 1건) + [지난 기사 보기] ----------
+     최신 기사 1건만 기본으로 보이고, 그 아래 버튼을 누르면
+     ・최근 1개월(30일) 이내 지난 기사 → 위아래 스크롤 목록
+     ・그보다 오래된 지난 기사 → 월별 묶음 버튼(누르면 그 달 기사 목록 펼침)
+     으로 나누어 보입니다. */
+  if (briefLatestEl && briefs.length) {
+    var briefRefDate = briefParseDate(briefs[0].date) || briefTodayDate();
+    var briefLatestIsToday = briefDayDiff(briefTodayDate(), briefRefDate) === 0;
+    var briefPastAll = briefs.slice(1);
+
+    buildBriefRows(briefLatestEl, [briefs[0]], {
+      latest: true,
+      pill: briefLatestIsToday ? '오늘' : '최신'
+    });
+
+    var briefRecent = [];
+    var briefMonthGroups = [];
+    var briefMonthMap = {};
+
+    briefPastAll.forEach(function (b) {
+      var d = briefParseDate(b.date);
+      var age = d ? briefDayDiff(briefRefDate, d) : BRIEF_RECENT_DAYS + 1;
+
+      if (age <= BRIEF_RECENT_DAYS) {
+        briefRecent.push(b);
+        return;
+      }
+
+      var key = d ? (d.getFullYear() + '-' + (d.getMonth() + 1)) : 'unknown';
+      var g = briefMonthMap[key];
+      if (!g) {
+        g = {
+          key: key,
+          year: d ? d.getFullYear() : null,
+          month: d ? d.getMonth() + 1 : null,
+          items: []
+        };
+        briefMonthMap[key] = g;
+        briefMonthGroups.push(g);
+      }
+      g.items.push(b);
+    });
+
+    var briefMonthNums = {};
+    briefMonthGroups.forEach(function (g) {
+      if (g.month) briefMonthNums[g.month] = (briefMonthNums[g.month] || 0) + 1;
+    });
+
+    function briefMonthLabel(g) {
+      if (!g.month) return '이전 기사 한눈에 보기';
+      var needYear = g.year !== briefRefDate.getFullYear() || briefMonthNums[g.month] > 1;
+      return (needYear ? g.year + '년 ' : '') + g.month + '월 한눈에 보기';
+    }
+
+    function briefMonthShort(g) {
+      return g.month ? g.month + '월' : '이전 기사';
+    }
+
+    if (briefRecent.length) {
+      if (briefRecentBlockEl) briefRecentBlockEl.hidden = false;
+      buildBriefRows(briefRecentEl, briefRecent, { compact: true });
+      if (briefRecentSubEl) {
+        briefRecentSubEl.textContent = '위아래로 넘겨 보세요 · ' + briefRecent.length + '건';
+      }
+    }
+
+    if (briefMonthGroups.length) {
+      if (briefMonthBlockEl) briefMonthBlockEl.hidden = false;
+      briefMonthGroups.forEach(function (g, gi) {
+        var li = document.createElement('li');
+        li.className = 'brief-month-item';
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'brief-month-btn';
+        btn.setAttribute('data-brief-month', String(gi));
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-controls', 'briefMonthBody' + gi);
+
+        var main = briefSpan('brief-month-main');
+        main.appendChild(briefSpan('brief-month-label', briefMonthLabel(g)));
+        main.appendChild(briefSpan('brief-month-sub', '누르면 ' + briefMonthShort(g) + ' 기사 목록이 펼쳐집니다'));
+
+        btn.appendChild(main);
+        btn.appendChild(briefSpan('brief-badge', g.items.length + '건'));
+        btn.insertAdjacentHTML('beforeend', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+
+        var body = document.createElement('ul');
+        body.className = 'brief-month-body';
+        body.id = 'briefMonthBody' + gi;
+        body.hidden = true;
+        buildBriefRows(body, g.items, { compact: true });
+
+        li.appendChild(btn);
+        li.appendChild(body);
+        briefMonthsEl.appendChild(li);
       });
+    }
 
-      main.appendChild(title);
-      main.appendChild(meta);
+    function setBriefPastOpen(open) {
+      if (!briefPastEl || !briefToggleEl) return;
+      briefPastEl.hidden = !open;
+      briefToggleEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (briefToggleLabelEl) briefToggleLabelEl.textContent = open ? '지난 기사 접기' : '지난 기사 보기';
+      if (briefToggleHintEl) briefToggleHintEl.hidden = !!open;
+    }
 
-      var go = briefSpan('brief-go');
-      go.setAttribute('aria-hidden', 'true');
-      go.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (briefPastAll.length && briefToggleEl) {
+      briefToggleEl.hidden = false;
+    }
 
-      btn.appendChild(main);
-      btn.appendChild(go);
-      li.appendChild(btn);
-      briefList.appendChild(li);
-    });
+    if (briefPanelEl) {
+      briefPanelEl.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
 
-    briefList.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-brief]');
-      if (!btn) return;
-      var b = briefs[Number(btn.getAttribute('data-brief'))];
-      if (!b) return;
-      renderBrief(b);
-      openModal('briefModal');
-    });
+        var toggleBtn = t.closest('[data-brief-toggle]');
+        if (toggleBtn) {
+          setBriefPastOpen(briefPastEl ? briefPastEl.hidden : false);
+          return;
+        }
+
+        var monthBtn = t.closest('[data-brief-month]');
+        if (monthBtn) {
+          var mi = Number(monthBtn.getAttribute('data-brief-month'));
+          var mBody = document.getElementById('briefMonthBody' + mi);
+          if (!mBody) return;
+          var wasOpen = monthBtn.getAttribute('aria-expanded') === 'true';
+          monthBtn.setAttribute('aria-expanded', wasOpen ? 'false' : 'true');
+          mBody.hidden = wasOpen;
+          return;
+        }
+
+        var rowBtn = t.closest('[data-brief]');
+        if (!rowBtn) return;
+        var b = briefs[Number(rowBtn.getAttribute('data-brief'))];
+        if (!b) return;
+        renderBrief(b);
+        openModal('briefModal');
+      });
+    }
   }
 })();
 </script>
