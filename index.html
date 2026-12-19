@@ -33,6 +33,17 @@
   }
 }
 </script>
+<script>
+/* 상단 메뉴 4개 섹션(브리핑·매물 안내·인사말·프로세스)은 한 번에 하나만 보여 준다.
+   첫 화면이 다른 섹션으로 깜빡이지 않도록 문서를 그리기 전에 지금 보여 줄 뷰를 정해 둔다. */
+(function () {
+  var ids = ['morning-briefs', 'listings', 'greeting', 'process'];
+  var h = (location.hash || '').slice(1);
+  try { h = decodeURIComponent(h); } catch (e) {}
+  document.documentElement.classList.add('js-views');
+  document.documentElement.setAttribute('data-view', ids.indexOf(h) > -1 ? h : 'morning-briefs');
+})();
+</script>
 <style>
   :root{
     color-scheme: light dark;
@@ -89,6 +100,14 @@
 
   *,*::before,*::after{box-sizing:border-box}
   [hidden]{display:none !important}
+  /* 뷰 전환: 상단 메뉴의 네 섹션은 한 번에 하나만 화면에 표시한다. 오시는 길(#visit)·푸터는 공통. */
+  html.js-views .view-sec{display:none}
+  html.js-views .lede{display:none}
+  html.js-views[data-view="morning-briefs"] #morning-briefs,
+  html.js-views[data-view="listings"] #listings,
+  html.js-views[data-view="greeting"] #greeting,
+  html.js-views[data-view="process"] #process{display:block}
+  html.js-views[data-view="morning-briefs"] .lede{display:block}
   html{-webkit-text-size-adjust:100%;scroll-behavior:auto}
   @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
   body{
@@ -2311,7 +2330,7 @@
 </section>
 
 <!-- ===== 부동산·금융 한눈에 보기 ===== -->
-<section class="brief-sec" id="morning-briefs">
+<section class="brief-sec view-sec" id="morning-briefs">
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Daily Brief · 아침 브리핑</p>
@@ -2347,7 +2366,7 @@
   </div>
 </section>
 
-<section class="listings-sec" id="listings">
+<section class="listings-sec view-sec" id="listings">
   <div class="tabs-wrap">
     <div class="wrap">
       <div class="tabs" role="tablist" aria-label="물건 종류별 매물 분류">
@@ -2732,7 +2751,7 @@
 </section>
 
 <!-- ===== 대표 인사말 & 3가지 약속 ===== -->
-<section class="greeting" id="greeting">
+<section class="greeting view-sec" id="greeting">
   <div class="wrap greeting-inner">
     <div>
       <p class="eyebrow">Greeting · 대표 인사말</p>
@@ -2809,7 +2828,7 @@
 </section>
 
 <!-- ===== 매수·매도 ONE-STOP 업무 프로세스 ===== -->
-<section class="process" id="process">
+<section class="process view-sec" id="process">
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Process · 업무 프로세스</p>
@@ -4160,20 +4179,67 @@
 })();
 </script>
 <script>
-/* 내부 섹션 이동(상단 메뉴·본문 버튼): 스르륵 스크롤 없이 한 번에 목표 위치로 이동한다. */
+/* 상단 메뉴 뷰 전환: 브리핑·매물 안내·인사말·프로세스 네 섹션 중 지금 고른 하나만 보여 주고,
+   나머지 셋은 hidden으로 숨긴다. 오시는 길(#visit)과 푸터는 어느 화면에서나 아래에 그대로 붙어 있다.
+   상단 메뉴·본문 내부 링크(건너뛰기, 업무 프로세스 보기 등)는 모두 즉시 그 뷰로 전환한다. */
 (function () {
   "use strict";
+  var root = document.documentElement;
+  var VIEW_IDS = ['morning-briefs', 'listings', 'greeting', 'process'];
+  var DEFAULT_VIEW = 'morning-briefs';
+  var views = {};
+  VIEW_IDS.forEach(function (id) { views[id] = document.getElementById(id); });
+  VIEW_IDS = VIEW_IDS.filter(function (id) { return !!views[id]; });
+  if (!VIEW_IDS.length) return;
+
+  var menuItems = Array.prototype.slice.call(document.querySelectorAll('.topnav-links a[data-target]')).map(function (a) {
+    var id = (a.getAttribute('data-target') || '').replace(/^#/, '');
+    return views[id] ? { a: a, id: id } : null;
+  }).filter(Boolean);
+
+  function setActive(id) {
+    menuItems.forEach(function (it) {
+      var on = it.id === id;
+      if (on) {
+        it.a.setAttribute('aria-current', 'true');
+        it.a.classList.add('is-active');
+      } else {
+        it.a.removeAttribute('aria-current');
+        it.a.classList.remove('is-active');
+      }
+    });
+  }
+
   function jumpTo(target) {
     var margin = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
-    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - margin;
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || root.scrollTop) - margin;
     var y = Math.max(0, Math.round(top));
     try {
       window.scrollTo({ top: y, left: 0, behavior: 'instant' });
     } catch (err) {
       window.scrollTo(0, y);
     }
-    if (window.__realTopnavUpdate) window.__realTopnavUpdate();
   }
+
+  var current = null;
+  function showView(id, scroll) {
+    if (!views[id]) id = DEFAULT_VIEW;
+    if (!views[id]) return;
+    current = id;
+    VIEW_IDS.forEach(function (vid) {
+      if (vid === id) views[vid].removeAttribute('hidden');
+      else views[vid].setAttribute('hidden', '');
+    });
+    root.setAttribute('data-view', id);
+    setActive(id);
+    if (scroll !== false) jumpTo(views[id]);
+  }
+
+  function idFromHash() {
+    var raw = (location.hash || '').slice(1);
+    try { return decodeURIComponent(raw); } catch (err) { return raw; }
+  }
+
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var t = e.target;
@@ -4181,73 +4247,43 @@
     if (!a) return;
     var href = a.getAttribute('href');
     if (!href || href === '#') return;
-    var id = href.slice(1);
-    var target;
-    try { target = document.getElementById(decodeURIComponent(id)); } catch (err) { target = document.getElementById(id); }
+    var id;
+    try { id = decodeURIComponent(href.slice(1)); } catch (err) { id = href.slice(1); }
+    if (views[id]) {
+      e.preventDefault();
+      showView(id);
+      try { if (location.hash !== href) history.pushState(null, '', href); } catch (err) {}
+      return;
+    }
+    var target = document.getElementById(id);
     if (!target) return;
     e.preventDefault();
     jumpTo(target);
-    try {
-      if (location.hash !== href) history.pushState(null, '', href);
-    } catch (err) {}
+    try { if (location.hash !== href) history.pushState(null, '', href); } catch (err) {}
   });
-  window.addEventListener('hashchange', function () {
-    var id = location.hash ? location.hash.slice(1) : '';
-    var target = id && document.getElementById(id);
+
+  function applyHash() {
+    var id = idFromHash();
+    if (!id) { showView(DEFAULT_VIEW); return; }
+    if (views[id]) { showView(id); return; }
+    var target = document.getElementById(id);
     if (target) jumpTo(target);
-  });
-})();
-</script>
-<script>
-/* 상단 메뉴: 지금 화면에 보이는 섹션의 메뉴만 짙은 밤색으로 채운다. */
-(function () {
-  "use strict";
-  var links = Array.prototype.slice.call(document.querySelectorAll('.topnav-links a[data-target]'));
-  if (!links.length) return;
-  var items = links.map(function (a) {
-    return { a: a, sec: document.querySelector(a.getAttribute('data-target')) };
-  }).filter(function (it) { return !!it.sec; });
-  var current = null;
+  }
+  window.addEventListener('hashchange', applyHash);
+  window.addEventListener('popstate', applyHash);
 
-  function setActive(it) {
-    if (current === it) return;
-    current = it;
-    items.forEach(function (x) {
-      var on = x === it;
-      if (on) {
-        x.a.setAttribute('aria-current', 'true');
-        x.a.classList.add('is-active');
-      } else {
-        x.a.removeAttribute('aria-current');
-        x.a.classList.remove('is-active');
-      }
+  var initial = idFromHash();
+  if (views[initial]) {
+    showView(initial, false);
+    jumpTo(views[initial]);
+    window.addEventListener('load', function () {
+      if (current === initial) jumpTo(views[current]);
     });
+  } else {
+    showView(DEFAULT_VIEW, false);
+    var t0 = initial && document.getElementById(initial);
+    if (t0) jumpTo(t0);
   }
-
-  function update() {
-    var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topnav-h')) || 0;
-    var probe = window.scrollY + navH + Math.max(24, window.innerHeight * 0.24);
-    var found = null;
-    items.forEach(function (it) {
-      var top = it.sec.getBoundingClientRect().top + window.scrollY;
-      if (top <= probe) found = it;
-    });
-    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-    if (atBottom) found = items[items.length - 1];
-    setActive(found);
-  }
-
-  var ticking = false;
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(function () { ticking = false; update(); });
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  window.addEventListener('load', update);
-  window.__realTopnavUpdate = update;
-  update();
 })();
 </script>
 <script>
