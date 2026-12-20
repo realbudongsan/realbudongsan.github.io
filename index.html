@@ -502,7 +502,8 @@
   .lede-by b{color:var(--ink);font-weight:600}
 
   /* ---------- 45초 소개 쇼츠 ---------- */
-  .shorts-sec{padding-bottom:clamp(20px,4vw,30px)}
+  /* 한눈에 보기 아래에 놓이므로 위쪽에도 여백을 준다 */
+  .shorts-sec{padding-block:clamp(22px,4.4vw,34px) clamp(28px,5vw,48px)}
   .shorts-panel{
     background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%);
     border:1px solid var(--line);
@@ -2423,6 +2424,43 @@
   </div>
 </section>
 
+<!-- ===== 부동산·금융 한눈에 보기 ===== -->
+<section class="brief-sec view-sec" id="morning-briefs">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Daily Brief · 아침 브리핑</p>
+      <h2>부동산ㆍ금융 한눈에 보기</h2>
+      <p class="sec-note">매일 아침 고객님께 보내 드리는 부동산·금융 소식입니다. 첫 화면에는 가장 최근 소식 1건만 보이고, 지난 기사는 [지난 기사 보기]에서 날짜별로 다시 보실 수 있습니다.</p>
+    </div>
+
+    <div class="brief-panel" data-brief-panel>
+      <ul class="brief-list" data-brief-latest aria-label="가장 최근 부동산·금융 브리핑">
+        <!-- 최신 기사 1건은 이 페이지 아래 스크립트의 MORNING_BRIEFS 배열에서 생성됩니다. -->
+      </ul>
+
+      <button class="brief-toggle" type="button" data-brief-toggle aria-expanded="false" aria-controls="briefPast" hidden>
+        <span class="brief-toggle-k" data-brief-toggle-label>지난 기사 보기</span>
+        <span class="brief-toggle-hint" data-brief-toggle-hint>(최근·월별)</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="brief-past" id="briefPast" data-brief-past hidden>
+        <div class="brief-past-block" data-brief-recent-block hidden>
+          <p class="brief-group-k">최근 1개월 지난 기사<span class="brief-group-sub" data-brief-recent-sub>위아래로 넘겨 보세요</span></p>
+          <ul class="brief-scroll" data-brief-recent tabindex="0" aria-label="최근 1개월 지난 기사 목록"></ul>
+        </div>
+
+        <div class="brief-past-block" data-brief-month-block hidden>
+          <p class="brief-group-k">1개월 이상 지난 기사<span class="brief-group-sub">월별 한눈에 보기</span></p>
+          <ul class="brief-months" data-brief-months aria-label="월별 지난 기사 묶음"></ul>
+        </div>
+
+        <p class="brief-past-note">※ 날짜나 월을 누르면 그날의 소식과 원문 링크가 열립니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== 리얼부동산 45초 소개 쇼츠 ===== -->
 <section class="shorts-sec" aria-labelledby="shortsTitle">
   <div class="wrap">
@@ -2461,43 +2499,6 @@
           </button>
         </li>
       </ul>
-    </div>
-  </div>
-</section>
-
-<!-- ===== 부동산·금융 한눈에 보기 ===== -->
-<section class="brief-sec view-sec" id="morning-briefs">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Daily Brief · 아침 브리핑</p>
-      <h2>부동산ㆍ금융 한눈에 보기</h2>
-      <p class="sec-note">매일 아침 고객님께 보내 드리는 부동산·금융 소식입니다. 첫 화면에는 가장 최근 소식 1건만 보이고, 지난 기사는 [지난 기사 보기]에서 날짜별로 다시 보실 수 있습니다.</p>
-    </div>
-
-    <div class="brief-panel" data-brief-panel>
-      <ul class="brief-list" data-brief-latest aria-label="가장 최근 부동산·금융 브리핑">
-        <!-- 최신 기사 1건은 이 페이지 아래 스크립트의 MORNING_BRIEFS 배열에서 생성됩니다. -->
-      </ul>
-
-      <button class="brief-toggle" type="button" data-brief-toggle aria-expanded="false" aria-controls="briefPast" hidden>
-        <span class="brief-toggle-k" data-brief-toggle-label>지난 기사 보기</span>
-        <span class="brief-toggle-hint" data-brief-toggle-hint>(최근·월별)</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-
-      <div class="brief-past" id="briefPast" data-brief-past hidden>
-        <div class="brief-past-block" data-brief-recent-block hidden>
-          <p class="brief-group-k">최근 1개월 지난 기사<span class="brief-group-sub" data-brief-recent-sub>위아래로 넘겨 보세요</span></p>
-          <ul class="brief-scroll" data-brief-recent tabindex="0" aria-label="최근 1개월 지난 기사 목록"></ul>
-        </div>
-
-        <div class="brief-past-block" data-brief-month-block hidden>
-          <p class="brief-group-k">1개월 이상 지난 기사<span class="brief-group-sub">월별 한눈에 보기</span></p>
-          <ul class="brief-months" data-brief-months aria-label="월별 지난 기사 묶음"></ul>
-        </div>
-
-        <p class="brief-past-note">※ 날짜나 월을 누르면 그날의 소식과 원문 링크가 열립니다.</p>
-      </div>
     </div>
   </div>
 </section>
