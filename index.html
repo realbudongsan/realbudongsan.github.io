@@ -2466,7 +2466,7 @@
         <!-- 최신 기사 1건은 이 페이지 아래 스크립트의 MORNING_BRIEFS 배열에서 생성됩니다. -->
       </ul>
 
-      <!-- 오늘(최신) 브리핑을 짧은 카톡 문구로 공유·복사하는 버튼 -->
+      <!-- 오늘(최신) 브리핑을 기사 제목·요약·출처가 담긴 카톡 문구로 공유·복사하는 버튼 -->
       <div class="brief-share" data-brief-share-bar hidden>
         <button class="brief-share-btn" type="button" data-brief-share>
           <span class="brief-share-ico" aria-hidden="true">
@@ -2474,7 +2474,7 @@
           </span>
           <span>오늘 브리핑 카톡 공유</span>
         </button>
-        <p class="brief-share-note" data-brief-share-note>짧은 카톡 문구와 홈페이지 주소가 담긴 공유 문구를 준비합니다.</p>
+        <p class="brief-share-note" data-brief-share-note>오늘의 기사 제목·요약·출처가 담긴 카톡 공유 문구를 준비합니다.</p>
         <pre class="brief-share-fallback" data-brief-share-fallback hidden></pre>
       </div>
 
@@ -4481,15 +4481,15 @@
   }
 
   /* ---------- 오늘 브리핑 카톡 공유 ----------
-     최신(MORNING_BRIEFS[0]) 브리핑에서 짧은 카톡 문구를 자동으로 만듭니다.
-     [YY.MM.DD(요일) 부동산ㆍ금융 한눈에 보기] / 빈 줄 / 전체 기사 제목을 1. 2. … N. 번호로 나열 /
-     ▼ 상세 내용·원문 보기 / 홈페이지 주소 순서이며, 인사말이나 부가 문구는 넣지 않습니다.
+     최신(MORNING_BRIEFS[0]) 브리핑에서 상세형 카톡 문구를 자동으로 만듭니다.
+     [YY.MM.DD(요일) 부동산ㆍ금융 한눈에 보기] / 빈 줄 / 기사마다
+     1. 제목 / 요약 / 출처: 매체명 원문 URL 순서로 빈 줄을 사이에 두고 이어 붙입니다.
+     「리얼부동산」 표기·인사말·홈페이지 주소·하단 서명은 넣지 않습니다.
      (받은 사람이 다른 지인에게도 부담 없이 그대로 전달할 수 있도록.)
      휴대폰에서는 navigator.share 공유 시트, 그 밖(미지원·데스크톱·미니앱)에서는
      클립보드 복사(execCommand 보조 포함)로 동작합니다.
      공유 시트에는 text만 전달합니다(안드로이드 카톡이 title과 text 첫 줄을 합쳐
      제목을 두 번 반복하는 현상을 막기 위해 title·url 필드는 넣지 않습니다). */
-  var BRIEF_SHARE_URL = 'https://realbudongsan.github.io/news.html';
   var briefShareBarEl = document.querySelector('[data-brief-share-bar]');
   var briefShareBtnEl = document.querySelector('[data-brief-share]');
   var briefShareNoteEl = document.querySelector('[data-brief-share-note]');
@@ -4512,12 +4512,20 @@
 
   function briefShareText(b) {
     var lines = [briefShareHeader(b), ''];
+    var blocks = [];
     (b.items || []).forEach(function (it, i) {
-      if (it && it.head) lines.push((i + 1) + '. ' + it.head);
+      if (!it) return;
+      var block = [];
+      if (it.head) block.push((i + 1) + '. ' + it.head);
+      if (it.body) block.push(it.body);
+      var source = String(it.source || '').trim();
+      if (it.url) block.push('출처: ' + (source || '원문') + ' ' + it.url);
+      else if (source) block.push('출처: ' + source);
+      if (block.length) blocks.push(block.join('\n'));
     });
-    lines.push('');
-    lines.push('▼ 상세 내용·원문 보기');
-    lines.push(BRIEF_SHARE_URL);
+    if (blocks.length) {
+      lines.push(blocks.join('\n\n'));
+    }
     return lines.join('\n');
   }
 
@@ -4562,7 +4570,7 @@
     return briefCopyText(text).then(function (ok) {
       if (ok) {
         if (briefShareFallbackEl) briefShareFallbackEl.hidden = true;
-        briefShareToast('짧은 카톡 문구를 복사했어요');
+        briefShareToast('카톡 공유 문구를 복사했어요');
       } else {
         if (briefShareFallbackEl) {
           briefShareFallbackEl.textContent = text;
@@ -4579,7 +4587,7 @@
     if (briefShareNoteEl) {
       briefShareNoteEl.textContent = briefCanShare()
         ? '공유 창이 열리면 카카오톡을 선택해 보내 주세요.'
-        : '짧은 카톡 문구와 홈페이지 주소를 클립보드에 복사합니다.';
+        : '카톡 공유 문구를 클립보드에 복사합니다.';
     }
 
     briefShareBtnEl.addEventListener('click', function () {
