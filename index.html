@@ -108,6 +108,8 @@
   html.js-views[data-view="greeting"] #greeting,
   html.js-views[data-view="process"] #process{display:block}
   html.js-views[data-view="morning-briefs"] .lede{display:block}
+  html.js-views .shorts-sec{display:none}
+  html.js-views[data-view="morning-briefs"] .shorts-sec{display:block}
   html{-webkit-text-size-adjust:100%;scroll-behavior:auto}
   @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
   body{
@@ -305,7 +307,8 @@
     gap:10px;
   }
   @media (max-width:819px){
-    .head-actions .btn{flex:1 1 0;min-width:0;padding-inline:12px}
+    .head-actions .btn{flex:1 1 calc(50% - 5px);min-width:0;padding-inline:12px}
+    .head-actions .btn:first-child{flex-basis:100%}
     .head-actions .btn span{white-space:nowrap}
     .head-actions .btn-sub{display:none}
   }
@@ -497,6 +500,60 @@
     letter-spacing:.01em;
   }
   .lede-by b{color:var(--ink);font-weight:600}
+
+  /* ---------- 45초 소개 쇼츠 ---------- */
+  .shorts-sec{padding-bottom:clamp(20px,4vw,30px)}
+  .shorts-panel{
+    background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%);
+    border:1px solid var(--line);
+    border-top:2px solid var(--gold);
+    border-radius:var(--r-lg);
+    box-shadow:var(--shadow);
+    padding:clamp(16px,3.2vw,24px);
+  }
+  .shorts-head{margin-bottom:14px}
+  .shorts-head .eyebrow{margin-bottom:6px}
+  .shorts-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(17px,2.7vw,21px);
+    letter-spacing:-.02em;
+  }
+  .shorts-title em{font-style:normal;color:var(--burgundy)}
+  @media (prefers-color-scheme: dark){ .shorts-title em{color:var(--gold)} }
+  .shorts-note{margin-top:5px;font-size:12.5px;color:var(--muted)}
+  .shorts-list{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+  @media (min-width:640px){ .shorts-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} }
+  .shorts-item{min-width:0}
+  .short-btn{
+    width:100%;min-width:0;min-height:56px;
+    display:flex;align-items:center;gap:11px;
+    padding:9px 14px 9px 10px;
+    border-radius:var(--r-md);
+    border:1px solid var(--line-strong);
+    background:var(--paper);
+    color:var(--ink);
+    text-align:left;cursor:pointer;
+    transition:transform .16s ease,border-color .16s ease,background-color .16s ease,box-shadow .16s ease;
+  }
+  .short-btn:hover{border-color:var(--burgundy);box-shadow:0 10px 24px -18px rgba(28,25,23,.6)}
+  .short-btn:active{transform:translateY(1px)}
+  @media (prefers-color-scheme: dark){ .short-btn:hover{border-color:var(--gold)} }
+  .short-play{
+    flex:none;width:36px;height:36px;border-radius:50%;
+    background:linear-gradient(180deg,#C4A268,#B4925A);
+    color:#3A1020;display:grid;place-items:center;
+    box-shadow:0 6px 14px -8px rgba(0,0,0,.6);
+  }
+  .short-play svg{display:block;margin-left:2px}
+  .short-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .short-name{font-size:14px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+  .short-tag{font-size:11.5px;color:var(--muted);letter-spacing:.02em;line-height:1.3}
+  @media (max-width:380px){
+    .short-btn{padding:8px 10px 8px 9px;gap:9px}
+    .short-play{width:32px;height:32px}
+    .short-name{font-size:13.5px}
+  }
 
   /* ---------- section head ---------- */
   .sec-head{margin-bottom:16px}
@@ -1679,6 +1736,10 @@
   }
   .callbar .btn{flex:1 1 0;min-width:0;min-height:48px}
   .callbar .btn-outline{color:var(--ink-soft)}
+  @media (max-width:420px){
+    .callbar{gap:6px;padding-inline:10px}
+    .callbar .btn{padding-inline:8px;gap:6px;font-size:13px;white-space:nowrap}
+  }
   @media (min-width:720px){
     .callbar{display:none}
     body{padding-bottom:0}
@@ -1713,6 +1774,47 @@
     .modal{align-items:center;padding:24px}
     .sheet{border-radius:20px;max-height:88vh;padding-bottom:0}
   }
+  /* 45초 소개 쇼츠 모달 (세로형 9:16 영상) */
+  .shorts-sheet{max-width:520px}
+  .shorts-sheet .sheet-head{align-items:center;padding-bottom:12px}
+  .shorts-tabs{
+    display:flex;gap:6px;padding:10px clamp(16px,3.4vw,24px);
+    border-bottom:1px solid var(--line);background:var(--paper);
+  }
+  .shorts-tab{
+    flex:1 1 0;min-width:0;min-height:44px;padding:8px 4px;
+    border-radius:10px;border:1px solid var(--line);
+    background:var(--paper-2);color:var(--ink-soft);
+    font-size:12.5px;font-weight:600;letter-spacing:-.02em;
+    cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+  }
+  .shorts-tab[aria-selected="true"]{
+    background:var(--burgundy);color:#FDF8F1;border-color:var(--burgundy);
+  }
+  .shorts-stage{
+    flex:1 1 auto;min-height:0;overflow:hidden;
+    background:#0E0B0A;
+    display:flex;align-items:center;justify-content:center;
+    padding:12px;
+  }
+  .shorts-video{
+    display:block;
+    height:min(60vh,620px);
+    max-height:100%;
+    width:auto;max-width:100%;
+    aspect-ratio:9/16;
+    background:#000;
+    border-radius:12px;
+    object-fit:contain;
+    outline:none;
+  }
+  .shorts-video:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .shorts-fallback{
+    max-width:300px;margin:0;padding:0 6px;
+    color:#F4EFE7;font-size:13.5px;line-height:1.65;text-align:center;
+  }
+  .shorts-fallback a{color:#EBC9A6;text-decoration:underline;text-underline-offset:2px}
   @keyframes rise{from{transform:translateY(18px);opacity:.5}to{transform:none;opacity:1}}
   @keyframes fade{from{opacity:0}to{opacity:1}}
   @media (prefers-reduced-motion:reduce){
@@ -2288,6 +2390,10 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h11.5M4 12h7.5M4 18.5h11.5M18 8.2V19m0 0 2.6-2.6M18 19l-2.6-2.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>네이버 블로그</span>
       </a>
+      <a class="btn btn-ghost" href="https://www.youtube.com/channel/UCU8LrWr1brSezuXrAc7Z1rw" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.2 8.1a2.6 2.6 0 0 0-1.8-1.9C17.7 5.8 12 5.8 12 5.8s-5.7 0-7.4.4A2.6 2.6 0 0 0 2.8 8.1 27 27 0 0 0 2.4 12a27 27 0 0 0 .4 3.9 2.6 2.6 0 0 0 1.8 1.9c1.7.4 7.4.4 7.4.4s5.7 0 7.4-.4a2.6 2.6 0 0 0 1.8-1.9 27 27 0 0 0 .4-3.9 27 27 0 0 0-.4-3.9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.2 15V9l5 3-5 3Z" fill="currentColor"/></svg>
+        <span>유튜브</span>
+      </a>
     </div>
   </div>
 </header>
@@ -2314,6 +2420,48 @@
   <div class="wrap lede-inner">
     <p class="lede-text">매물을 소개하기 전에, <em>지금 사도 되는 숫자인지</em>부터 따져 드립니다.</p>
     <p class="lede-by"><b>박병수</b> · 대표 공인중개사 · (전)IBK기업은행 강남역지점장</p>
+  </div>
+</section>
+
+<!-- ===== 리얼부동산 45초 소개 쇼츠 ===== -->
+<section class="shorts-sec" aria-labelledby="shortsTitle">
+  <div class="wrap">
+    <div class="shorts-panel">
+      <div class="shorts-head">
+        <p class="eyebrow">Shorts · 45초 소개</p>
+        <h2 class="shorts-title" id="shortsTitle">리얼부동산 <em>45초</em> 소개 쇼츠</h2>
+        <p class="shorts-note">버튼을 누르면 세로형 영상이 화면에서 바로 재생됩니다.</p>
+      </div>
+      <ul class="shorts-list">
+        <li class="shorts-item">
+          <button class="short-btn" type="button" data-open="shortsModal" data-short="ceo-kr" aria-haspopup="dialog" aria-controls="shortsModal">
+            <span class="short-play" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2Z" fill="currentColor"/></svg></span>
+            <span class="short-text">
+              <span class="short-name">박병수 대표 소개</span>
+              <span class="short-tag">(한글) · 42초</span>
+            </span>
+          </button>
+        </li>
+        <li class="shorts-item">
+          <button class="short-btn" type="button" data-open="shortsModal" data-short="yiseul-kr" aria-haspopup="dialog" aria-controls="shortsModal">
+            <span class="short-play" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2Z" fill="currentColor"/></svg></span>
+            <span class="short-text">
+              <span class="short-name">비서 이슬 소개</span>
+              <span class="short-tag">(한글) · 46초</span>
+            </span>
+          </button>
+        </li>
+        <li class="shorts-item">
+          <button class="short-btn" type="button" data-open="shortsModal" data-short="yiseul-en" aria-haspopup="dialog" aria-controls="shortsModal">
+            <span class="short-play" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2Z" fill="currentColor"/></svg></span>
+            <span class="short-text">
+              <span class="short-name">비서 이슬 소개</span>
+              <span class="short-tag">(ENG) · 46초</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -2940,6 +3088,10 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h11.5M4 12h7.5M4 18.5h11.5M18 8.2V19m0 0 2.6-2.6M18 19l-2.6-2.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           네이버 블로그
         </a>
+        <a class="btn" href="https://www.youtube.com/channel/UCU8LrWr1brSezuXrAc7Z1rw" target="_blank" rel="noopener noreferrer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.2 8.1a2.6 2.6 0 0 0-1.8-1.9C17.7 5.8 12 5.8 12 5.8s-5.7 0-7.4.4A2.6 2.6 0 0 0 2.8 8.1 27 27 0 0 0 2.4 12a27 27 0 0 0 .4 3.9 2.6 2.6 0 0 0 1.8 1.9c1.7.4 7.4.4 7.4.4s5.7 0 7.4-.4a2.6 2.6 0 0 0 1.8-1.9 27 27 0 0 0 .4-3.9 27 27 0 0 0-.4-3.9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.2 15V9l5 3-5 3Z" fill="currentColor"/></svg>
+          유튜브 채널
+        </a>
         <a class="btn" href="tel:02-535-3473">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 3.5h2.2l1.6 3.9-2 1.3a12.4 12.4 0 0 0 5 5l1.3-2 3.9 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4A16.6 16.6 0 0 1 4.1 6.1 2.4 2.4 0 0 1 6.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           대표전화 02-535-3473
@@ -2964,6 +3116,7 @@
     전화 상담
   </a>
   <a class="btn btn-outline" href="https://blog.naver.com/vipbs" target="_blank" rel="noopener noreferrer">블로그</a>
+  <a class="btn btn-outline" href="https://www.youtube.com/channel/UCU8LrWr1brSezuXrAc7Z1rw" target="_blank" rel="noopener noreferrer">유튜브</a>
 </div>
 
 <!-- ===== 상세 보기 ===== -->
@@ -3340,6 +3493,31 @@
 
 <div class="ceo-toast" id="ceoToast" role="status" aria-live="polite"></div>
 
+<!-- ===== 리얼부동산 45초 소개 쇼츠 모달 ===== -->
+<div class="modal" id="shortsModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet shorts-sheet" role="dialog" aria-modal="true" aria-labelledby="shortsModalTitle" tabindex="-1">
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow">Shorts · 45초 소개</p>
+        <h2 id="shortsModalTitle" data-shorts-title>박병수 대표 소개 (한글)</h2>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="소개 영상 닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="shorts-tabs" role="tablist" aria-label="소개 영상 선택">
+      <button class="shorts-tab" type="button" role="tab" data-short-tab="ceo-kr" aria-selected="true">대표 소개 (한글)</button>
+      <button class="shorts-tab" type="button" role="tab" data-short-tab="yiseul-kr" aria-selected="false" tabindex="-1">이슬 소개 (한글)</button>
+      <button class="shorts-tab" type="button" role="tab" data-short-tab="yiseul-en" aria-selected="false" tabindex="-1">이슬 소개 (ENG)</button>
+    </div>
+    <div class="shorts-stage">
+      <video id="shortsVideo" class="shorts-video" controls playsinline webkit-playsinline autoplay preload="metadata" aria-label="리얼부동산 45초 소개 쇼츠 영상"></video>
+      <p class="shorts-fallback" data-shorts-fallback hidden>지금 화면에서는 영상 파일을 불러오지 못했습니다.<br>공식 홈페이지 <a href="https://realbudongsan.github.io/" target="_blank" rel="noopener noreferrer">realbudongsan.github.io</a> 에서 바로 보실 수 있습니다.</p>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   "use strict";
@@ -3444,6 +3622,7 @@
 
   function closeModal() {
     if (!openModalEl) return;
+    if (openModalEl.id === 'shortsModal') stopShort();
     openModalEl.hidden = true;
     openModalEl = null;
     document.documentElement.style.overflow = '';
@@ -3453,7 +3632,9 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (btn) {
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      openModal(btn.getAttribute('data-open') || 'detail');
+      var id = btn.getAttribute('data-open') || 'detail';
+      openModal(id);
+      if (id === 'shortsModal') loadShort(btn.getAttribute('data-short') || 'ceo-kr');
     });
   });
 
@@ -3466,6 +3647,71 @@
 
   Array.prototype.forEach.call(document.querySelectorAll('.modal [data-close]'), function (el) {
     el.addEventListener('click', closeModal);
+  });
+
+  /* ---------- 45초 소개 쇼츠 모달 ---------- */
+  var SHORTS = {
+    'ceo-kr': { src: 'videos/shorts-ceo-kr.mp4', title: '박병수 대표 소개 (한글)' },
+    'yiseul-kr': { src: 'videos/shorts-yiseul-kr.mp4', title: '비서 이슬 소개 (한글)' },
+    'yiseul-en': { src: 'videos/shorts-yiseul-en.mp4', title: '비서 이슬 소개 (ENG)' }
+  };
+  var shortVideo = document.getElementById('shortsVideo');
+  var shortTitle = document.querySelector('[data-shorts-title]');
+  var shortTabs = Array.prototype.slice.call(document.querySelectorAll('[data-short-tab]'));
+  var shortFallback = document.querySelector('[data-shorts-fallback]');
+
+  if (shortVideo) {
+    shortVideo.addEventListener('loadstart', function () {
+      if (shortFallback) shortFallback.hidden = true;
+      shortVideo.hidden = false;
+    });
+    shortVideo.addEventListener('error', function () {
+      if (!shortVideo.getAttribute('src')) return;
+      shortVideo.hidden = true;
+      if (shortFallback) shortFallback.hidden = false;
+    });
+  }
+
+  function loadShort(key) {
+    var item = SHORTS[key];
+    if (!item || !shortVideo) return;
+    shortVideo.pause();
+    shortVideo.setAttribute('src', item.src);
+    shortVideo.load();
+    if (shortTitle) shortTitle.textContent = item.title;
+    shortTabs.forEach(function (t) {
+      var on = t.getAttribute('data-short-tab') === key;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    var p = shortVideo.play();
+    if (p && typeof p.catch === 'function') p.catch(function () {});
+  }
+
+  function stopShort() {
+    if (!shortVideo) return;
+    shortVideo.pause();
+    shortVideo.removeAttribute('src');
+    shortVideo.load();
+    shortVideo.hidden = false;
+    if (shortFallback) shortFallback.hidden = true;
+  }
+
+  shortTabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      loadShort(t.getAttribute('data-short-tab'));
+    });
+    t.addEventListener('keydown', function (e) {
+      var i = shortTabs.indexOf(t);
+      var next = null;
+      if (e.key === 'ArrowRight') next = shortTabs[(i + 1) % shortTabs.length];
+      else if (e.key === 'ArrowLeft') next = shortTabs[(i - 1 + shortTabs.length) % shortTabs.length];
+      if (next) {
+        e.preventDefault();
+        next.focus();
+        loadShort(next.getAttribute('data-short-tab'));
+      }
+    });
   });
 
   document.addEventListener('keydown', function (e) {
