@@ -4522,8 +4522,9 @@
 
   /* ---------- 오늘 브리핑 카톡 공유 ----------
      최신(MORNING_BRIEFS[0]) 브리핑에서 짧은 카톡 문구를 자동으로 만듭니다.
-     [YY.MM.DD(요일) 부동산ㆍ금융 한눈에 보기] / 인사 두 줄 / 핵심 헤드라인 3개 /
-     ▼ N건 전체 보기 / 홈페이지 주소 순서이며, 부가 문구는 넣지 않습니다.
+     [YY.MM.DD(요일) 부동산ㆍ금융 한눈에 보기] / 빈 줄 / 전체 기사 제목을 1. 2. … N. 번호로 나열 /
+     ▼ 상세 내용·원문 보기 / 홈페이지 주소 순서이며, 인사말이나 부가 문구는 넣지 않습니다.
+     (받은 사람이 다른 지인에게도 부담 없이 그대로 전달할 수 있도록.)
      휴대폰에서는 navigator.share 공유 시트, 그 밖(미지원·데스크톱·미니앱)에서는
      클립보드 복사(execCommand 보조 포함)로 동작합니다. */
   var BRIEF_SHARE_URL = 'https://realbudongsan.github.io/';
@@ -4548,17 +4549,12 @@
   }
 
   function briefShareText(b) {
-    var lines = [
-      briefShareHeader(b),
-      '리얼부동산중개법인 박병수 대표입니다.',
-      '오늘 꼭 보실 핵심 소식 정리했습니다.',
-      ''
-    ];
-    (b.items || []).slice(0, 3).forEach(function (it) {
-      if (it && it.head) lines.push('• ' + it.head);
+    var lines = [briefShareHeader(b), ''];
+    (b.items || []).forEach(function (it, i) {
+      if (it && it.head) lines.push((i + 1) + '. ' + it.head);
     });
     lines.push('');
-    lines.push('▼ ' + (b.items ? b.items.length : 0) + '건 전체 보기');
+    lines.push('▼ 상세 내용·원문 보기');
     lines.push(BRIEF_SHARE_URL);
     return lines.join('\n');
   }
