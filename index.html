@@ -102,12 +102,10 @@
   [hidden]{display:none !important}
   /* 뷰 전환: 상단 메뉴의 네 섹션은 한 번에 하나만 화면에 표시한다. 오시는 길(#visit)·푸터는 공통. */
   html.js-views .view-sec{display:none}
-  html.js-views .lede{display:none}
   html.js-views[data-view="morning-briefs"] #morning-briefs,
   html.js-views[data-view="listings"] #listings,
   html.js-views[data-view="greeting"] #greeting,
   html.js-views[data-view="process"] #process{display:block}
-  html.js-views[data-view="morning-briefs"] .lede{display:block}
   html.js-views .shorts-sec{display:none}
   html.js-views[data-view="morning-briefs"] .shorts-sec{display:block}
   html{-webkit-text-size-adjust:100%;scroll-behavior:auto}
@@ -469,37 +467,6 @@
     .topnav-links{gap:2px}
     .topnav-links a{padding:6px 4px;font-size:11.5px}
   }
-
-  /* ---------- lede ---------- */
-  .lede{padding-block:clamp(22px,4.4vw,34px)}
-  .lede-inner{
-    display:grid;
-    gap:10px;
-    border-left:2px solid var(--gold);
-    padding-left:clamp(14px,3vw,22px);
-  }
-  .lede-text{
-    font-family:var(--font-display);
-    font-weight:500;
-    font-size:clamp(17px,2.7vw,23px);
-    line-height:1.55;
-    color:var(--ink);
-    letter-spacing:-.015em;
-  }
-  .lede-text em{
-    font-style:normal;
-    color:var(--burgundy);
-    box-shadow:inset 0 -.5em 0 var(--gold-soft);
-  }
-  @media (prefers-color-scheme: dark){
-    .lede-text em{color:#EBC9A6;box-shadow:inset 0 -.5em 0 rgba(107,83,51,.6)}
-  }
-  .lede-by{
-    font-size:12.5px;
-    color:var(--muted);
-    letter-spacing:.01em;
-  }
-  .lede-by b{color:var(--ink);font-weight:600}
 
   /* ---------- 45초 소개 쇼츠 ---------- */
   /* 한눈에 보기 아래에 놓이므로 위쪽에도 여백을 준다 */
@@ -2484,13 +2451,6 @@
     </a>
   </div>
 </nav>
-
-<section class="lede">
-  <div class="wrap lede-inner">
-    <p class="lede-text">매물을 소개하기 전에, <em>지금 사도 되는 숫자인지</em>부터 따져 드립니다.</p>
-    <p class="lede-by"><b>박병수</b> · 대표 공인중개사 · (전)IBK기업은행 강남역지점장</p>
-  </div>
-</section>
 
 <!-- ===== 부동산·금융 한눈에 보기 ===== -->
 <section class="brief-sec view-sec" id="morning-briefs">
@@ -4526,7 +4486,9 @@
      ▼ 상세 내용·원문 보기 / 홈페이지 주소 순서이며, 인사말이나 부가 문구는 넣지 않습니다.
      (받은 사람이 다른 지인에게도 부담 없이 그대로 전달할 수 있도록.)
      휴대폰에서는 navigator.share 공유 시트, 그 밖(미지원·데스크톱·미니앱)에서는
-     클립보드 복사(execCommand 보조 포함)로 동작합니다. */
+     클립보드 복사(execCommand 보조 포함)로 동작합니다.
+     공유 시트에는 text만 전달합니다(안드로이드 카톡이 title과 text 첫 줄을 합쳐
+     제목을 두 번 반복하는 현상을 막기 위해 title·url 필드는 넣지 않습니다). */
   var BRIEF_SHARE_URL = 'https://realbudongsan.github.io/';
   var briefShareBarEl = document.querySelector('[data-brief-share-bar]');
   var briefShareBtnEl = document.querySelector('[data-brief-share]');
@@ -4635,11 +4597,7 @@
       }
 
       try {
-        var sharePromise = navigator.share({
-          title: briefLabel(b),
-          text: briefShareText(b),
-          url: BRIEF_SHARE_URL
-        });
+        var sharePromise = navigator.share({ text: briefShareText(b) });
         if (sharePromise && typeof sharePromise.catch === 'function') {
           sharePromise.catch(onShareFail);
         }
