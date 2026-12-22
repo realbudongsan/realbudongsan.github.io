@@ -5096,38 +5096,19 @@
 </script>
 <script>
 /* 누적 방문자 수 배지: Abacus 무료 공개 카운터 (https://abacus.jasoncameron.dev)
-   - 하루(한국 시간 YYYY-MM-DD)에 1번만 /hit 로 증가시키고, 같은 날 재방문·새로고침은 /get 으로 현재 값만 읽는다.
-   - localStorage 사용 불가·네트워크 차단·API 오류·잘못된 응답이면 배지를 숨긴 채 아무 일도 하지 않는다. */
+   - 중복 방지 없음: 페이지를 열거나 새로고침할 때마다 매번 /hit 로 1씩 증가한다.
+   - 표시 숫자 = OFFSET(1000) + 누적 값 → 첫 방문이 1,001명부터 시작한다. (키 visits-total)
+   - 네트워크 차단·API 오류·잘못된 응답이면 배지를 숨긴 채 아무 일도 하지 않는다. */
 (function () {
   var NS = 'realbudongsan-homepage';
-  var KEY = 'visits';
+  var KEY = 'visits-total';
   var BASE = 'https://abacus.jasoncameron.dev/';
+  var OFFSET = 1000;
   var badge = document.querySelector('[data-visit-badge]');
   var numEl = document.querySelector('[data-visit-count]');
   if (!badge || !numEl || typeof window.fetch !== 'function') return;
 
-  function kstDate() {
-    try {
-      var now = new Date(Date.now() + 9 * 60 * 60 * 1000);
-      return now.toISOString().slice(0, 10);
-    } catch (e) { return ''; }
-  }
-  var today = kstDate();
-
-  var ls = null;
-  try {
-    window.localStorage.setItem('__rb_ls_test', '1');
-    window.localStorage.removeItem('__rb_ls_test');
-    ls = window.localStorage;
-  } catch (e) { ls = null; }
-
-  var counted = '';
-  if (ls) {
-    try { counted = ls.getItem('rb_visit_counted_date') || ''; } catch (e) { counted = ''; }
-  }
-
-  var action = (ls && today && counted !== today) ? 'hit' : 'get';
-  var url = BASE + action + '/' + NS + '/' + KEY;
+  var url = BASE + 'hit/' + NS + '/' + KEY;
   var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6000) : null;
 
@@ -5139,11 +5120,8 @@
     .then(function (data) {
       var n = data && Number(data.value);
       if (!isFinite(n) || n < 0 || Math.floor(n) !== n) return;
-      numEl.textContent = n.toLocaleString('ko-KR');
+      numEl.textContent = (OFFSET + n).toLocaleString('ko-KR');
       badge.hidden = false;
-      if (action === 'hit' && ls) {
-        try { ls.setItem('rb_visit_counted_date', today); } catch (e) {}
-      }
     })
     .catch(function () { /* 오류 시 배지 숨김 유지 */ })
     .then(function () { if (timer) clearTimeout(timer); });
