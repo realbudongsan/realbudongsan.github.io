@@ -1982,6 +1982,46 @@
     scroll-margin-top:calc(var(--topnav-h,55px) + 12px);
   }
   .brief-sec .sec-head{margin-bottom:14px}
+  /* 누적 방문자 수 배지: 아침 브리핑 제목 줄 오른쪽 끝에 작은 알약형 배지로 표시 */
+  .brief-sec .sec-head-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+  .brief-sec .sec-head-row .eyebrow{margin:0;min-width:0}
+  .visit-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    margin:0 0 0 auto;
+    padding:4px 11px 4px 9px;
+    border-radius:999px;
+    background:#EDF2E7;
+    border:1px solid rgba(78,108,86,.28);
+    color:#35543F;
+    font-size:11.5px;
+    font-weight:600;
+    line-height:1.35;
+    letter-spacing:-.005em;
+    white-space:nowrap;
+  }
+  .visit-badge-dot{
+    flex:none;width:6px;height:6px;border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 0 2px rgba(180,146,90,.20);
+  }
+  .visit-badge-num{
+    font-family:var(--font-num);
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.02em;
+    color:#2C4A36;
+  }
+  @media (prefers-color-scheme: dark){
+    .visit-badge{
+      background:#243026;
+      border-color:rgba(206,224,208,.24);
+      color:#D7E4D6;
+    }
+    .visit-badge-num{color:#EAF3E7}
+  }
   /* 이 섹션의 설명 줄만 최신 기사 카드와 같은 카드형 박스로 (다른 섹션 .sec-note는 그대로) */
   .brief-sec .sec-note{
     margin:14px 0 0;
@@ -2515,7 +2555,10 @@
 <section class="brief-sec view-sec" id="morning-briefs">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">Daily Brief · 아침 브리핑</p>
+      <div class="sec-head-row">
+        <p class="eyebrow">Daily Brief · 아침 브리핑</p>
+        <p class="visit-badge" data-visit-badge hidden><span class="visit-badge-dot" aria-hidden="true"></span><span>누적 방문 <span class="visit-badge-num" data-visit-count>0</span>명</span></p>
+      </div>
       <h2>부동산ㆍ금융 한눈에 보기</h2>
       <p class="sec-note">매일 아침 고객님께 보내 드리는 부동산·금융 소식입니다. 첫 화면에는 가장 최근 소식 1건만 보이고, 지난 기사는 [지난 기사 보기]에서 날짜별로 다시 보실 수 있습니다.</p>
     </div>
@@ -5049,6 +5092,61 @@
       });
     });
   }
+})();
+</script>
+<script>
+/* 누적 방문자 수 배지: Abacus 무료 공개 카운터 (https://abacus.jasoncameron.dev)
+   - 하루(한국 시간 YYYY-MM-DD)에 1번만 /hit 로 증가시키고, 같은 날 재방문·새로고침은 /get 으로 현재 값만 읽는다.
+   - localStorage 사용 불가·네트워크 차단·API 오류·잘못된 응답이면 배지를 숨긴 채 아무 일도 하지 않는다. */
+(function () {
+  var NS = 'realbudongsan-homepage';
+  var KEY = 'visits';
+  var BASE = 'https://abacus.jasoncameron.dev/';
+  var badge = document.querySelector('[data-visit-badge]');
+  var numEl = document.querySelector('[data-visit-count]');
+  if (!badge || !numEl || typeof window.fetch !== 'function') return;
+
+  function kstDate() {
+    try {
+      var now = new Date(Date.now() + 9 * 60 * 60 * 1000);
+      return now.toISOString().slice(0, 10);
+    } catch (e) { return ''; }
+  }
+  var today = kstDate();
+
+  var ls = null;
+  try {
+    window.localStorage.setItem('__rb_ls_test', '1');
+    window.localStorage.removeItem('__rb_ls_test');
+    ls = window.localStorage;
+  } catch (e) { ls = null; }
+
+  var counted = '';
+  if (ls) {
+    try { counted = ls.getItem('rb_visit_counted_date') || ''; } catch (e) { counted = ''; }
+  }
+
+  var action = (ls && today && counted !== today) ? 'hit' : 'get';
+  var url = BASE + action + '/' + NS + '/' + KEY;
+  var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6000) : null;
+
+  fetch(url, { method: 'GET', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function (res) {
+      if (!res.ok) throw new Error('counter http ' + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      var n = data && Number(data.value);
+      if (!isFinite(n) || n < 0 || Math.floor(n) !== n) return;
+      numEl.textContent = n.toLocaleString('ko-KR');
+      badge.hidden = false;
+      if (action === 'hit' && ls) {
+        try { ls.setItem('rb_visit_counted_date', today); } catch (e) {}
+      }
+    })
+    .catch(function () { /* 오류 시 배지 숨김 유지 */ })
+    .then(function () { if (timer) clearTimeout(timer); });
 })();
 </script>
 <!-- ==ADMIN_BLOCK_START== -->
