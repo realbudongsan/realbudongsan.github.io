@@ -5586,9 +5586,937 @@
     toast('아래 원문이 선택되었습니다. 길게 눌러 복사해 주세요.');
   }
 
+  /* ---------- A4 PDF 생성 (외부 라이브러리 없이 순수 Canvas + 최소 PDF 조립) ----------
+     Android 공유창의 '모바일 인쇄'로 넘기려고 현재 보여 주는 비공개 매물을
+     진짜 application/pdf 파일로 만든다. 서버 전송·외부 CDN 없음. */
+  var AdminPdf = (function () {
+    var W = 1240, H = 1754;            /* A4 150dpi */
+    var M = 72, TOP = 64, BODY_BOTTOM = H - 128;
+    var CW = W - M * 2;
+    var PT_W = 595.28, PT_H = 841.89;
+    var FF = "'Noto Sans KR','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+    var C = {
+      ink: '#1C1917', soft: '#3A3330', muted: '#6B615B', burg: '#6B1D2F',
+      gold: '#8A6A3A', goldSoft: '#E3D3B6', fill: '#F6F2EC', line: '#D8CBB8',
+      lineSoft: '#E7DDCD', warn: '#9B2C21', white: '#FFFFFF'
+    };
+
+    function fnt(px, wt) { return (wt || 400) + ' ' + px + 'px ' + FF; }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+    /* ---------- 문서(페이지 묶음) ---------- */
+    function Doc() {
+      this.pages = [];
+      this.ctx = null;
+      this.y = TOP;
+      this.newPage();
+    }
+    Doc.prototype.newPage = function () {
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      this.pages.push(cv);
+      this.ctx = ctx;
+      this.y = TOP;
+    };
+    Doc.prototype.room = function () { return BODY_BOTTOM - this.y; };
+    Doc.prototype.need = function (h) {
+      if (h > this.room()) { this.newPage(); return true; }
+      return false;
+    };
+
+    /* ---------- HTML → 글자 런 ---------- */
+    function collectRuns(node, st, out) {
+      for (var i = 0; i < node.childNodes.length; i++) {
+        var n = node.childNodes[i];
+        if (n.nodeType === 3) {
+          var t = n.nodeValue.replace(/[\t\r\n]+/g, ' ').replace(/ {2,}/g, ' ');
+          if (t) out.push({ text: t, b: st.b, unit: st.unit, color: st.color, key: st.key });
+        } else if (n.nodeType === 1) {
+          var tag = n.tagName;
+          if (tag === 'BR') { out.push({ br: true }); continue; }
+          var cl = n.className || '';
+          var ns = {
+            b: st.b || tag === 'B' || tag === 'STRONG',
+            unit: st.unit || /\bunit\b/.test(cl),
+            key: st.key || /\bmemo-key\b/.test(cl),
+            color: st.color || (n.style && n.style.color ? n.style.color : null)
+          };
+          collectRuns(n, ns, out);
+        }
+      }
+      return out;
+    }
+    function runsOf(el) { return collectRuns(el, { b: false, unit: false, key: false, color: null }, []); }
+    function plainRuns(text) { return [{ text: String(text == null ? '' : text), b: false, unit: false, key: false, color: null }]; }
+
+    function toAtoms(runs, size, weight, color, boldColor) {
+      var atoms = [];
+      for (var i = 0; i < runs.length; i++) {
+        var r = runs[i];
+        if (r.br) { atoms.push({ br: true }); continue; }
+        var sz = r.key ? Math.round(size * 0.92) : (r.unit ? Math.round(size * 0.82) : size);
+        var wt = r.key ? 600 : (r.b ? 700 : (weight || 400));
+        var col = r.key ? C.gold : (r.color || (r.b && boldColor ? boldColor : (color || C.ink)));
+        var al = r.unit ? 0.72 : 1;
+        var txt = r.text + (r.key ? ' ' : '');
+        var parts = txt.split(/(\s+)/);
+        for (var j = 0; j < parts.length; j++) {
+          var p = parts[j];
+          if (!p) continue;
+          atoms.push({ text: p, size: sz, weight: wt, color: col, alpha: al, space: /^\s+$/.test(p) });
+        }
+      }
+      return atoms;
+    }
+
+    /* ---------- 줄바꿈 ---------- */
+    function wrapAtoms(ctx, atoms, maxW) {
+      var lines = [];
+      var cur = { items: [], w: 0 };
+      function flush() { lines.push(cur); cur = { items: [], w: 0 }; }
+      for (var i = 0; i < atoms.length; i++) {
+        var a = atoms[i];
+        if (a.br) { flush(); continue; }
+        ctx.font = fnt(a.size, a.weight);
+        if (a.space) {
+          if (!cur.items.length) continue;
+          var sw = ctx.measureText(' ').width;
+          if (cur.w + sw > maxW) { flush(); continue; }
+          cur.items.push({ text: ' ', w: sw, size: a.size, weight: a.weight, color: a.color, alpha: a.alpha });
+          cur.w += sw;
+          continue;
+        }
+        var w = ctx.measureText(a.text).width;
+        if (cur.w + w <= maxW || (!cur.items.length && w <= maxW)) {
+          cur.items.push({ text: a.text, w: w, size: a.size, weight: a.weight, color: a.color, alpha: a.alpha });
+          cur.w += w;
+          continue;
+        }
+        if (cur.items.length) flush();
+        if (w <= maxW) {
+          cur.items.push({ text: a.text, w: w, size: a.size, weight: a.weight, color: a.color, alpha: a.alpha });
+          cur.w += w;
+          continue;
+        }
+        var chunk = '', cw = 0;
+        for (var k = 0; k < a.text.length; k++) {
+          var ch = a.text.charAt(k);
+          var chw = ctx.measureText(ch).width;
+          if (cw + chw > maxW && chunk) {
+            cur.items.push({ text: chunk, w: cw, size: a.size, weight: a.weight, color: a.color, alpha: a.alpha });
+            flush();
+            chunk = ''; cw = 0;
+          }
+          chunk += ch; cw += chw;
+        }
+        if (chunk) {
+          cur.items.push({ text: chunk, w: cw, size: a.size, weight: a.weight, color: a.color, alpha: a.alpha });
+          cur.w = cw;
+        }
+      }
+      if (cur.items.length || !lines.length) lines.push(cur);
+      return lines;
+    }
+
+    function paintLines(ctx, lines, x, yTop, size, lineH, align, boxW) {
+      var base = Math.round(size * 0.82);
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i];
+        var lx = x;
+        if (align === 'right') lx = x + (boxW || 0) - ln.w;
+        else if (align === 'center') lx = x + ((boxW || 0) - ln.w) / 2;
+        var by = yTop + i * lineH + base;
+        for (var j = 0; j < ln.items.length; j++) {
+          var it = ln.items[j];
+          ctx.font = fnt(it.size, it.weight);
+          ctx.fillStyle = it.color;
+          ctx.globalAlpha = it.alpha;
+          ctx.fillText(it.text, lx, by);
+          lx += it.w;
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function rrect(ctx, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    /* ---------- 블록 그리기 ---------- */
+    function drawBrand(doc) {
+      var ctx = doc.ctx;
+      ctx.fillStyle = C.burg;
+      ctx.font = fnt(20, 700);
+      ctx.fillText('리얼부동산중개법인(주) · 관리자 전용 비공개 매물 자료', M, doc.y + 21);
+      doc.y += 36;
+      ctx.fillStyle = C.burg;
+      ctx.fillRect(M, doc.y, CW, 3);
+      doc.y += 26;
+    }
+
+    function drawHead(doc, noText, title) {
+      var ctx = doc.ctx;
+      ctx.font = fnt(20, 700);
+      var bw = Math.round(ctx.measureText(noText).width) + 30;
+      rrect(ctx, M, doc.y, bw, 38, 19);
+      ctx.fillStyle = C.burg;
+      ctx.fill();
+      ctx.fillStyle = C.white;
+      ctx.font = fnt(20, 700);
+      ctx.fillText(noText, M + 15, doc.y + 27);
+      doc.y += 38 + 18;
+      ctx = doc.ctx;
+      var lines = wrapAtoms(ctx, toAtoms(plainRuns(title), 34, 700, C.ink), CW);
+      var lh = 48;
+      doc.need(lines.length * lh);
+      paintLines(doc.ctx, lines, M, doc.y, 34, lh, 'left');
+      doc.y += lines.length * lh + 16;
+    }
+
+    function drawTags(doc, tags) {
+      var ctx = doc.ctx;
+      var sz = 19, padX = 16, h = 38, gap = 10;
+      ctx.font = fnt(sz, 600);
+      var rows = [], cur = [], cw = 0;
+      for (var i = 0; i < tags.length; i++) {
+        var w = Math.round(ctx.measureText(tags[i].text).width) + padX * 2;
+        if (cur.length && cw + w > CW) { rows.push(cur); cur = []; cw = 0; }
+        cur.push({ text: tags[i].text, w: w, warn: tags[i].warn });
+        cw += w + gap;
+      }
+      if (cur.length) rows.push(cur);
+      var totalH = rows.length * h + (rows.length - 1) * gap;
+      doc.need(totalH + 14);
+      ctx = doc.ctx;
+      for (var r = 0; r < rows.length; r++) {
+        var x = M;
+        for (var j = 0; j < rows[r].length; j++) {
+          var tg = rows[r][j];
+          rrect(ctx, x, doc.y, tg.w, h, h / 2);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = tg.warn ? 'rgba(179,38,30,.45)' : 'rgba(107,29,47,.35)';
+          ctx.stroke();
+          ctx.fillStyle = tg.warn ? C.warn : C.burg;
+          ctx.font = fnt(sz, 600);
+          ctx.fillText(tg.text, x + padX, doc.y + 26);
+          x += tg.w + gap;
+        }
+        doc.y += h + gap;
+      }
+      doc.y += 8;
+    }
+
+    function drawFigures(doc, figs) {
+      if (!figs.length) return;
+      var gap = 24;
+      var cols = figs.length > 1 ? 2 : 1;
+      var colW = cols === 2 ? (CW - gap) / 2 : Math.round(CW * 0.62);
+      var MAXH = cols === 2 ? 470 : 560;
+      var capSz = 17, capLH = 26;
+      for (var i = 0; i < figs.length; i += cols) {
+        var row = figs.slice(i, i + cols);
+        var cells = [];
+        var rowH = 0;
+        var ctx = doc.ctx;
+        for (var c = 0; c < row.length; c++) {
+          var f = row[c];
+          var im = f.img;
+          var dw = 0, dh = 0;
+          if (im && im.complete && im.naturalWidth > 0) {
+            var sc = Math.min(colW / im.naturalWidth, MAXH / im.naturalHeight);
+            dw = Math.round(im.naturalWidth * sc);
+            dh = Math.round(im.naturalHeight * sc);
+          }
+          var capLines = f.caption ? wrapAtoms(ctx, toAtoms(plainRuns(f.caption), capSz, 400, C.muted), (cols === 1 ? CW : colW) - 26) : [];
+          var cellH = (dh ? dh + 16 : 0) + (capLines.length ? capLines.length * capLH : 0);
+          cells.push({ img: im, dw: dw, dh: dh, capLines: capLines });
+          if (cellH > rowH) rowH = cellH;
+        }
+        if (doc.need(rowH + 14)) ctx = doc.ctx;
+        for (var c2 = 0; c2 < cells.length; c2++) {
+          var cell = cells[c2];
+          var x0 = cols === 1 ? M : M + c2 * (colW + gap);
+          var regionW = cols === 1 ? CW : colW;
+          var y = doc.y;
+          if (cell.dh) {
+            var ix = Math.round(x0 + (regionW - cell.dw) / 2);
+            ctx.save();
+            ctx.fillStyle = C.fill;
+            ctx.fillRect(ix, y, cell.dw, cell.dh);
+            try { ctx.drawImage(cell.img, ix, y, cell.dw, cell.dh); } catch (e) {}
+            ctx.strokeStyle = 'rgba(28,25,23,.14)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(ix, y, cell.dw, cell.dh);
+            ctx.restore();
+            y += cell.dh + 16;
+          }
+          if (cell.capLines.length) {
+            ctx.fillStyle = C.gold;
+            ctx.fillRect(x0, y + 12, 16, 2);
+            paintLines(ctx, cell.capLines, x0 + 24, y, capSz, capLH, 'left');
+          }
+        }
+        doc.y += rowH + 22;
+      }
+      doc.y += 2;
+    }
+
+    function drawHeadline(doc, el) {
+      var ctx = doc.ctx;
+      var lines = wrapAtoms(ctx, toAtoms(runsOf(el), 23, 400, C.soft, C.ink), CW);
+      var lh = 36;
+      doc.need(lines.length * lh + 12);
+      paintLines(doc.ctx, lines, M, doc.y, 23, lh, 'left');
+      doc.y += lines.length * lh + 18;
+    }
+
+    function drawH3(doc, text, keepH) {
+      if (!text) return;
+      var ctx = doc.ctx;
+      var sz = 28, lh = 40;
+      var lines = wrapAtoms(ctx, toAtoms(plainRuns(text), sz, 700, C.ink), CW - 24);
+      if (doc.y > TOP + 10) doc.y += 16;
+      doc.need(lines.length * lh + 46 + (keepH || 60));
+      ctx = doc.ctx;
+      ctx.fillStyle = C.burg;
+      ctx.fillRect(M, doc.y + 4, 6, lines.length * lh - 10);
+      paintLines(ctx, lines, M + 24, doc.y, sz, lh, 'left');
+      doc.y += lines.length * lh + 8;
+      ctx = doc.ctx;
+      ctx.fillStyle = C.lineSoft;
+      ctx.fillRect(M, doc.y, CW, 2);
+      doc.y += 18;
+    }
+
+    /* 제목(h3)이 쪽 맨 아래에 홀로 남지 않도록 다음 블록의 최소 높이를 잡는다. */
+    function keepWithHeight(ctx, el) {
+      if (!el) return 60;
+      var cl = el.className || '';
+      if (/\badmin-memo\b/.test(cl)) {
+        var sz = 20, lh = 34, padX = 24, padY = 18;
+        var ps = el.querySelectorAll('p');
+        var total = padY * 2;
+        for (var i = 0; i < ps.length; i++) {
+          var lines = wrapAtoms(ctx, toAtoms(runsOf(ps[i]), sz, 400, C.soft, C.ink), CW - padX * 2 - 8);
+          total += lines.length * lh + (i ? 10 : 0);
+        }
+        return Math.min(total, (BODY_BOTTOM - TOP) - 16);
+      }
+      if (el.tagName === 'TABLE') {
+        try {
+          var d = tableData(el);
+          var nc = d.head.length;
+          var r0;
+          for (r0 = 0; r0 < d.rows.length; r0++) { if (d.rows[r0].length > nc) nc = d.rows[r0].length; }
+          if (!nc) return 60;
+          var ws = colWidths(ctx, d, nc, CW);
+          var hh = 46;
+          var sz = 19, lh = 30, padX = 8, padY = 7;
+          for (r0 = 0; r0 < d.rows.length; r0++) {
+            var rh = 0;
+            for (var c1 = 0; c1 < nc; c1++) {
+              var cell = d.rows[r0][c1] || { runs: [] };
+              var lns = wrapAtoms(ctx, toAtoms(cell.runs, sz, 400, C.ink), ws[c1] - padX * 2);
+              if (lns.length * lh > rh) rh = lns.length * lh;
+            }
+            hh += rh + padY * 2 + 1;
+          }
+          if (d.caption) {
+            var cl = wrapAtoms(ctx, toAtoms(plainRuns(d.caption), 17, 400, C.muted), CW);
+            hh += 12 + cl.length * 27;
+          }
+          hh += 20;
+          return Math.min(hh, (BODY_BOTTOM - TOP) - 16);
+        } catch (eT) { return 190; }
+      }
+      if (/\bfine\b/.test(cl)) {
+        var fl = wrapAtoms(ctx, toAtoms(runsOf(el), 19, 400, C.muted, C.ink), CW - 52);
+        return Math.min(fl.length * 32 + 40, 240);
+      }
+      return 80;
+    }
+
+    function drawLedger(doc, el) {
+      var rows = el.querySelectorAll('.lrow');
+      var kSize = 21, vSize = 22, lh = 34, padY = 9;
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var lk = row.querySelector('.lk');
+        var lv = row.querySelector('.lv');
+        if (!lv) continue;
+        var isKey = /\bis-key\b/.test(row.className || '');
+        var ctx = doc.ctx;
+        var kText = lk ? lk.textContent.replace(/\s+/g, ' ').trim() : '';
+        ctx.font = fnt(kSize, isKey ? 700 : 400);
+        var kw = ctx.measureText(kText).width;
+        var vAtoms = toAtoms(runsOf(lv), vSize, 700, isKey ? C.gold : C.ink);
+        var vFull = wrapAtoms(ctx, vAtoms, CW);
+        var oneLine = vFull.length === 1 && (kw + 40 + vFull[0].w <= CW);
+        var vLines = oneLine ? vFull : wrapAtoms(ctx, vAtoms, CW);
+        var rowH = (oneLine ? lh : lh + vLines.length * lh) + padY * 2;
+        if (doc.need(rowH + 4)) ctx = doc.ctx;
+        var y = doc.y + padY;
+        if (oneLine) {
+          ctx.font = fnt(kSize, isKey ? 700 : 400);
+          ctx.fillStyle = isKey ? C.soft : C.muted;
+          ctx.fillText(kText, M, y + Math.round(vSize * 0.82));
+          var vx = M + CW - vFull[0].w;
+          if (M + kw + 22 < vx - 10) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(28,25,23,.3)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([2, 8]);
+            ctx.beginPath();
+            ctx.moveTo(M + kw + 14, y + lh * 0.72);
+            ctx.lineTo(vx - 12, y + lh * 0.72);
+            ctx.stroke();
+            ctx.restore();
+          }
+          paintLines(ctx, vFull, M, y, vSize, lh, 'right', CW);
+        } else {
+          ctx.font = fnt(kSize, isKey ? 700 : 400);
+          ctx.fillStyle = isKey ? C.soft : C.muted;
+          ctx.fillText(kText, M, y + Math.round(kSize * 0.82));
+          paintLines(ctx, vLines, M, y + lh, vSize, lh, 'right', CW);
+        }
+        doc.y += rowH;
+        ctx = doc.ctx;
+        ctx.fillStyle = 'rgba(28,25,23,.07)';
+        ctx.fillRect(M, doc.y, CW, 1);
+      }
+      doc.y += 8;
+    }
+
+    function drawSpecs(doc, el) {
+      var items = el.querySelectorAll('li');
+      var kSize = 20, vSize = 22, lh = 34, kCol = 148, gap = 14;
+      for (var i = 0; i < items.length; i++) {
+        var li = items[i];
+        var sk = li.querySelector('.sk');
+        var sv = li.querySelector('.sv');
+        if (!sv) continue;
+        var ctx = doc.ctx;
+        var kText = sk ? sk.textContent.replace(/\s+/g, ' ').trim() : '';
+        var lines = wrapAtoms(ctx, toAtoms(runsOf(sv), vSize, 400, C.soft, C.ink), CW - kCol - gap);
+        var h = lines.length * lh + 12;
+        if (doc.need(h + 4)) ctx = doc.ctx;
+        ctx = doc.ctx;
+        ctx.font = fnt(kSize, 600);
+        ctx.fillStyle = C.gold;
+        ctx.fillText(kText, M, doc.y + Math.round(vSize * 0.82));
+        paintLines(ctx, lines, M + kCol + gap, doc.y, vSize, lh, 'left');
+        doc.y += h;
+      }
+      doc.y += 6;
+    }
+
+    function drawFine(doc, el) {
+      var ctx = doc.ctx;
+      var size = 19, lh = 32, padX = 22, padY = 16;
+      var lines = wrapAtoms(ctx, toAtoms(runsOf(el), size, 400, C.muted, C.ink), CW - padX * 2 - 8);
+      var h = lines.length * lh + padY * 2;
+      if (h > doc.room() - 16) doc.newPage();
+      ctx = doc.ctx;
+      var x = M, y = doc.y;
+      ctx.fillStyle = C.fill;
+      rrect(ctx, x, y, CW, h, 10);
+      ctx.fill();
+      ctx.fillStyle = C.goldSoft;
+      ctx.fillRect(x, y + 2, 5, h - 4);
+      paintLines(ctx, lines, x + padX + 4, y + padY, size, lh, 'left');
+      doc.y += h + 16;
+    }
+
+    /* ---------- 표 ---------- */
+    function textW(ctx, runs, size, wt) {
+      var atoms = toAtoms(runs, size, wt, C.ink);
+      var w = 0;
+      for (var i = 0; i < atoms.length; i++) {
+        if (atoms[i].br) continue;
+        ctx.font = fnt(atoms[i].size, atoms[i].weight);
+        w += ctx.measureText(atoms[i].text).width;
+      }
+      return w;
+    }
+
+    function tableData(tbl) {
+      var out = { head: [], rows: [], caption: '', aligns: [] };
+      var cap = tbl.querySelector('caption');
+      out.caption = cap ? cap.textContent.replace(/\s+/g, ' ').trim() : '';
+      var heads = tbl.querySelectorAll('thead th');
+      for (var i = 0; i < heads.length; i++) {
+        out.head.push(runsOf(heads[i]));
+        out.aligns.push(heads[i].style && heads[i].style.textAlign ? heads[i].style.textAlign : '');
+      }
+      var trs = tbl.querySelectorAll('tbody tr');
+      for (var r = 0; r < trs.length; r++) {
+        var tds = trs[r].querySelectorAll('td');
+        var row = [];
+        for (var c = 0; c < tds.length; c++) {
+          var td = tds[c];
+          row.push({
+            runs: runsOf(td),
+            align: td.style && td.style.textAlign ? td.style.textAlign : '',
+            color: td.style && td.style.color ? td.style.color : '',
+            weight: td.style && td.style.fontWeight ? td.style.fontWeight : ''
+          });
+        }
+        out.rows.push(row);
+      }
+      return out;
+    }
+
+    function colWidths(ctx, data, ncols, totalW) {
+      var padX = 14, sz = 19, hsz = 17;
+      var nat = [];
+      var c, r;
+      for (c = 0; c < ncols; c++) nat.push(60);
+      for (c = 0; c < ncols; c++) {
+        if (data.head[c]) {
+          var hw = textW(ctx, data.head[c], hsz, 700);
+          if (hw + padX * 2 > nat[c]) nat[c] = hw + padX * 2;
+        }
+        for (r = 0; r < data.rows.length; r++) {
+          var cell = data.rows[r][c];
+          if (!cell) continue;
+          var w = textW(ctx, cell.runs, sz, 700);
+          if (w + padX * 2 > nat[c]) nat[c] = w + padX * 2;
+        }
+      }
+      var sum = 0;
+      for (c = 0; c < ncols; c++) sum += nat[c];
+      var widths = nat.slice();
+      if (sum <= totalW) {
+        var extra = totalW - sum;
+        for (c = 0; c < ncols; c++) widths[c] = nat[c] + extra * (nat[c] / sum);
+      } else {
+        var guard = 0;
+        while (sum > totalW && guard++ < 4000) {
+          var mi = -1, mx = -1;
+          for (c = 0; c < ncols; c++) {
+            if (widths[c] > 86 && widths[c] > mx) { mx = widths[c]; mi = c; }
+          }
+          if (mi < 0) break;
+          widths[mi] -= Math.min(8, sum - totalW);
+          sum = 0;
+          for (c = 0; c < ncols; c++) sum += widths[c];
+        }
+      }
+      return widths;
+    }
+
+    function paintCell(ctx, lines, colX, yTop, colW, align, size, lh, padX) {
+      if (align === 'right') {
+        paintLines(ctx, lines, colX + padX, yTop, size, lh, 'right', colW - padX * 2);
+      } else if (align === 'center') {
+        paintLines(ctx, lines, colX + padX, yTop, size, lh, 'center', colW - padX * 2);
+      } else {
+        paintLines(ctx, lines, colX + padX, yTop, size, lh, 'left');
+      }
+    }
+
+    function drawTable(doc, tbl) {
+      var data = tableData(tbl);
+      var ctx = doc.ctx;
+      var ncols = data.head.length;
+      for (var rr = 0; rr < data.rows.length; rr++) {
+        if (data.rows[rr].length > ncols) ncols = data.rows[rr].length;
+      }
+      if (!ncols) return;
+      var widths = colWidths(ctx, data, ncols, CW);
+      var xs = [], acc = M;
+      for (var c = 0; c < ncols; c++) { xs.push(acc); acc += widths[c]; }
+      var sz = 19, hsz = 17, lh = 30, padX = 8, padY = 7;
+
+      function drawHead() {
+        var cx = doc.ctx;
+        var y = doc.y;
+        var hlines = [], hh = 0;
+        for (var c1 = 0; c1 < ncols; c1++) {
+          var al = data.aligns[c1] || (c1 === 0 ? 'left' : 'right');
+          var lines = data.head[c1] ? wrapAtoms(cx, toAtoms(data.head[c1], hsz, 600, C.muted), widths[c1] - padX * 2) : [];
+          hlines.push({ lines: lines, align: al });
+          if (lines.length * 26 > hh) hh = lines.length * 26;
+        }
+        hh += padY * 2 - 4;
+        for (var c2 = 0; c2 < ncols; c2++) {
+          paintCell(cx, hlines[c2].lines, xs[c2], y + padY, widths[c2], hlines[c2].align, hsz, 26, padX);
+        }
+        doc.y += hh;
+        cx.fillStyle = C.line;
+        cx.fillRect(M, doc.y, CW, 2);
+        doc.y += 2;
+      }
+
+      var cLines = data.caption ? wrapAtoms(ctx, toAtoms(plainRuns(data.caption), 17, 400, C.muted), CW) : [];
+      var cH = data.caption ? 12 + cLines.length * 27 : 0;
+
+      doc.need(150);
+      drawHead();
+      for (var r = 0; r < data.rows.length; r++) {
+        ctx = doc.ctx;
+        var row = data.rows[r];
+        var isLast = (r === data.rows.length - 1);
+        var cells = [], rowH = 0;
+        for (var c3 = 0; c3 < ncols; c3++) {
+          var cell = row[c3] || { runs: [], align: '', color: '', weight: '' };
+          var align = cell.align || (c3 === 0 ? 'left' : 'right');
+          var color = c3 === 0 ? C.gold : C.ink;
+          if (cell.color) color = cell.color;
+          var wt = c3 === 0 ? 600 : (isLast ? 700 : 400);
+          if (cell.weight) wt = parseInt(cell.weight, 10) || wt;
+          var lines = wrapAtoms(ctx, toAtoms(cell.runs, sz, wt, color, cell.weight ? color : null), widths[c3] - padX * 2);
+          cells.push({ lines: lines, align: align });
+          if (lines.length * lh > rowH) rowH = lines.length * lh;
+        }
+        rowH += padY * 2;
+        if (doc.y + rowH + (isLast ? 4 + cH : 0) > BODY_BOTTOM) {
+          doc.newPage();
+          drawHead();
+          ctx = doc.ctx;
+        }
+        if (isLast) {
+          ctx.fillStyle = C.line;
+          ctx.fillRect(M, doc.y, CW, 2);
+          doc.y += 2;
+        }
+        var y0 = doc.y;
+        for (var c4 = 0; c4 < ncols; c4++) {
+          paintCell(ctx, cells[c4].lines, xs[c4], y0 + padY, widths[c4], cells[c4].align, sz, lh, padX);
+        }
+        doc.y += rowH;
+        if (!isLast) {
+          ctx.fillStyle = 'rgba(28,25,23,.09)';
+          ctx.fillRect(M, doc.y, CW, 1);
+        }
+      }
+      if (data.caption) {
+        ctx = doc.ctx;
+        if (doc.y + cH > BODY_BOTTOM) { doc.newPage(); ctx = doc.ctx; }
+        doc.y += 12;
+        paintLines(doc.ctx, cLines, M, doc.y, 17, 27, 'left');
+        doc.y += cLines.length * 27;
+      }
+      doc.y += 20;
+    }
+
+    /* ---------- 관리자 메모 상자 ---------- */
+    function drawMemo(doc, el) {
+      var ctx = doc.ctx;
+      var sz = 20, lh = 34, padX = 24, padY = 18;
+      var ps = el.querySelectorAll('p');
+      var paras = [];
+      for (var i = 0; i < ps.length; i++) {
+        var lines = wrapAtoms(ctx, toAtoms(runsOf(ps[i]), sz, 400, C.soft, C.ink), CW - padX * 2 - 8);
+        paras.push({ lines: lines, h: lines.length * lh });
+      }
+      /* 한 페이지에 다 들어가는 메모는 글 한 줄만 다음 쪽으로 넘기지 않고 통째로 옮긴다. */
+      var memoTotal = padY * 2;
+      for (var mt = 0; mt < paras.length; mt++) memoTotal += paras[mt].h + (mt ? 10 : 0);
+      var memoCap = (BODY_BOTTOM - TOP) - 16;
+      if (memoTotal > doc.room() - 16 && memoTotal <= memoCap) doc.newPage();
+      var idx = 0;
+      while (idx < paras.length) {
+        var avail = doc.room() - 16;
+        var chunk = [];
+        var used = padY * 2;
+        var j = idx;
+        while (j < paras.length) {
+          var add = paras[j].h + (chunk.length ? 10 : 0);
+          if (used + add > avail) break;
+          chunk.push(paras[j]);
+          used += add;
+          j++;
+        }
+        if (!chunk.length) {
+          if (doc.y <= TOP + 1) {
+            chunk.push(paras[idx]);
+            j = idx + 1;
+            used += paras[idx].h;
+          } else {
+            doc.newPage();
+            continue;
+          }
+        }
+        ctx = doc.ctx;
+        var y = doc.y;
+        rrect(ctx, M, y, CW, used, 10);
+        ctx.fillStyle = C.fill;
+        ctx.fill();
+        ctx.fillStyle = C.burg;
+        ctx.fillRect(M, y + 2, 6, used - 4);
+        var ty = y + padY;
+        for (var k = 0; k < chunk.length; k++) {
+          paintLines(ctx, chunk[k].lines, M + padX + 4, ty, sz, lh, 'left');
+          ty += chunk[k].h + (k < chunk.length - 1 ? 10 : 0);
+        }
+        doc.y = y + used + 18;
+        idx = j;
+        if (idx < paras.length) doc.newPage();
+      }
+    }
+
+    function drawFooter(cv, pageNo, total) {
+      var ctx = cv.getContext('2d');
+      var y = H - 110;
+      ctx.fillStyle = C.line;
+      ctx.fillRect(M, y, CW, 2);
+      var footEl = document.querySelector('#adminPanel .admin-printfoot');
+      var foot = footEl ? footEl.textContent.replace(/\s+/g, ' ').trim() : '';
+      if (foot) {
+        var lines = wrapAtoms(ctx, toAtoms(plainRuns(foot), 15, 400, C.muted), CW - 140);
+        paintLines(ctx, lines, M, y + 14, 15, 22, 'left');
+      }
+      ctx.font = fnt(16, 600);
+      ctx.fillStyle = C.muted;
+      ctx.textAlign = 'right';
+      ctx.fillText(pageNo + ' / ' + total, W - M, y + 32);
+      ctx.textAlign = 'left';
+    }
+
+    /* ---------- 최소 PDF 조립 (페이지별 JPEG 1장) ---------- */
+    function strBytes(s) {
+      var u = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 0xff;
+      return u;
+    }
+    function dataUrlToBytes(url) {
+      var b64 = url.slice(url.indexOf(',') + 1);
+      var bin = atob(b64);
+      var u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    }
+
+    function assemblePdf(jpegs) {
+      var n = jpegs.length;
+      var chunks = [], pos = 0;
+      function push(u8) { chunks.push(u8); pos += u8.length; }
+      function pushStr(s) { push(strBytes(s)); }
+      var offs = {};
+      var objN = 2 + n * 3;
+      pushStr('%PDF-1.4\n');
+      push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+      function begin(num) { offs[num] = pos; pushStr(num + ' 0 obj\n'); }
+      function end() { pushStr('\nendobj\n'); }
+
+      begin(1);
+      pushStr('<< /Type /Catalog /Pages 2 0 R >>');
+      end();
+
+      begin(2);
+      var kids = [];
+      for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+      pushStr('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
+      end();
+
+      for (var p = 0; p < n; p++) {
+        var pObj = 3 + p * 3, cObj = pObj + 1, iObj = pObj + 2;
+        begin(pObj);
+        pushStr('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PT_W + ' ' + PT_H + '] /Resources << /ProcSet [/PDF /ImageC] /XObject << /Im0 ' + iObj + ' 0 R >> >> /Contents ' + cObj + ' 0 R >>');
+        end();
+        var cs = 'q ' + PT_W + ' 0 0 ' + PT_H + ' 0 0 cm /Im0 Do Q\n';
+        begin(cObj);
+        pushStr('<< /Length ' + cs.length + ' >>\nstream\n' + cs + 'endstream');
+        end();
+        begin(iObj);
+        pushStr('<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpegs[p].length + ' >>\nstream\n');
+        push(jpegs[p]);
+        pushStr('\nendstream');
+        end();
+      }
+
+      var xrefPos = pos;
+      var total = objN + 1;
+      var xr = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+      for (var o = 1; o <= objN; o++) {
+        var off = String(offs[o] || 0);
+        while (off.length < 10) off = '0' + off;
+        xr += off + ' 00000 n \n';
+      }
+      xr += 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n';
+      pushStr(xr);
+
+      var out = new Uint8Array(pos);
+      var at = 0;
+      for (var k = 0; k < chunks.length; k++) { out.set(chunks[k], at); at += chunks[k].length; }
+      return out;
+    }
+
+    /* ---------- 현재 #adminBody → PDF ---------- */
+    function build() {
+      var body = document.getElementById('adminBody');
+      if (!body) throw new Error('NO_BODY');
+      var head = body.querySelector('.admin-head');
+      var tiEl = head && head.querySelector('.admin-title');
+      if (!tiEl) throw new Error('NO_LISTING');
+      var noEl = head.querySelector('.admin-no');
+      var noText = noEl ? noEl.textContent.replace(/\s+/g, ' ').trim() : '비공개 매물';
+      var title = tiEl.textContent.replace(/\s+/g, ' ').trim();
+
+      var doc = new Doc();
+      drawBrand(doc);
+      drawHead(doc, noText, title);
+
+      var tagEls = body.querySelectorAll('.admin-tags .admin-tag');
+      if (tagEls.length) {
+        var tags = [];
+        for (var i = 0; i < tagEls.length; i++) {
+          tags.push({ text: tagEls[i].textContent.trim(), warn: /\bis-warn\b/.test(tagEls[i].className) });
+        }
+        drawTags(doc, tags);
+      }
+
+      var figEls = body.querySelectorAll('.admin-figs figure');
+      var figs = [];
+      for (var f = 0; f < figEls.length; f++) {
+        var img = figEls[f].querySelector('img');
+        var capEl = figEls[f].querySelector('figcaption');
+        figs.push({ img: img, caption: capEl ? capEl.textContent.replace(/\s+/g, ' ').trim() : '' });
+      }
+      drawFigures(doc, figs);
+
+      var headEl = body.querySelector('.admin-headline');
+      if (headEl) drawHeadline(doc, headEl);
+
+      var kids = body.children;
+      for (var c = 0; c < kids.length; c++) {
+        var el = kids[c];
+        var cl = el.className || '';
+        if (el === headEl) continue;
+        if (/\badmin-head\b/.test(cl) || /\badmin-tags\b/.test(cl) || /\badmin-figs\b/.test(cl) ||
+            /\badmin-picker\b/.test(cl) || /\badmin-copywrap\b/.test(cl) || /\badmin-headline\b/.test(cl)) continue;
+        var tag = el.tagName;
+        if (tag === 'H3') {
+          var keep = 60;
+          var nxt = kids[c + 1];
+          if (nxt) { try { keep = keepWithHeight(doc.ctx, nxt); } catch (e) { keep = 60; } }
+          drawH3(doc, el.textContent.replace(/\s+/g, ' ').trim(), keep);
+        }
+        else if (/\bledger\b/.test(cl)) drawLedger(doc, el);
+        else if (/\bspecs\b/.test(cl)) drawSpecs(doc, el);
+        else if (/\bfine\b/.test(cl)) drawFine(doc, el);
+        else if (tag === 'TABLE') drawTable(doc, el);
+        else if (/\badmin-memo\b/.test(cl)) drawMemo(doc, el);
+      }
+
+      var jpegs = [];
+      for (var q = 0; q < doc.pages.length; q++) {
+        drawFooter(doc.pages[q], q + 1, doc.pages.length);
+        jpegs.push(dataUrlToBytes(doc.pages[q].toDataURL('image/jpeg', 0.9)));
+      }
+      var bytes = assemblePdf(jpegs);
+      var d = new Date();
+      var name = '리얼부동산_비공개매물_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.pdf';
+      return { bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }), name: name, pages: jpegs.length };
+    }
+
+    function pendingFigures() {
+      var imgs = document.querySelectorAll('#adminBody .admin-figs figure img');
+      var pending = [];
+      for (var i = 0; i < imgs.length; i++) {
+        if (!(imgs[i].complete && imgs[i].naturalWidth > 0)) pending.push(imgs[i]);
+      }
+      if (!pending.length) return null;
+      return Promise.all(pending.map(function (im) {
+        return new Promise(function (res) {
+          var done = false;
+          function fin() { if (done) return; done = true; res(); }
+          im.addEventListener('load', fin);
+          im.addEventListener('error', fin);
+          try { im.loading = 'eager'; } catch (e) {}
+          setTimeout(fin, 1500);
+        });
+      }));
+    }
+
+    function isTouch() {
+      try {
+        if (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) return true;
+        if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    return { build: build, pendingFigures: pendingFigures, isTouch: isTouch };
+  })();
+
   var printBtn = document.getElementById('adminPrint');
   if (printBtn) {
+    var pdfBusy = false;
+
+    function pdfDownload(pdf) {
+      var made = false;
+      try {
+        var url = URL.createObjectURL(pdf.blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = pdf.name;
+        a.rel = 'noopener';
+        a.style.position = 'fixed';
+        a.style.left = '-9999px';
+        document.body.appendChild(a);
+        a.click();
+        made = true;
+        setTimeout(function () {
+          try { document.body.removeChild(a); } catch (e) {}
+          try { URL.revokeObjectURL(url); } catch (e2) {}
+        }, 5000);
+      } catch (e) { made = false; }
+      toast(made ? 'A4 PDF가 저장되었습니다. 파일에서 공유 → ‘모바일 인쇄’를 선택해 주세요.' : 'A4 PDF를 저장하지 못했습니다. 다시 눌러 주세요.');
+    }
+
+    function pdfShare(pdf) {
+      var file = null;
+      try { file = new File([pdf.blob], pdf.name, { type: 'application/pdf' }); } catch (e) { file = null; }
+      var canShare = false;
+      try {
+        canShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+      } catch (e2) { canShare = false; }
+      if (!canShare) {
+        pdfDownload(pdf);
+        return Promise.resolve();
+      }
+      return navigator.share({ files: [file], title: '비공개 매물 자료 (A4)' }).catch(function (err) {
+        var nm = err && err.name;
+        if (nm === 'AbortError') return;
+        pdfDownload(pdf);
+      });
+    }
+
     printBtn.addEventListener('click', function () {
+      if (AdminPdf.isTouch()) {
+        if (pdfBusy) return;
+        pdfBusy = true;
+        var start = function () {
+          var pdf = null;
+          try { pdf = AdminPdf.build(); } catch (err) { pdf = null; }
+          if (!pdf) {
+            pdfBusy = false;
+            toast('A4 PDF를 만들지 못했습니다. 잠시 후 다시 눌러 주세요.');
+            return;
+          }
+          pdfShare(pdf).then(function () { pdfBusy = false; }, function () { pdfBusy = false; });
+        };
+        var wait = null;
+        try { wait = AdminPdf.pendingFigures(); } catch (e) { wait = null; }
+        if (wait) wait.then(start); else start();
+        return;
+      }
+
+      /* 데스크톱: 기존 브라우저 인쇄 창 */
       var wasPin = !pinModal.hidden;
       if (wasPin) show(pinModal, false);
       document.body.classList.add('admin-print');
