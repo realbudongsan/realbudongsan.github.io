@@ -5592,10 +5592,30 @@
       var wasPin = !pinModal.hidden;
       if (wasPin) show(pinModal, false);
       document.body.classList.add('admin-print');
+      var printStarted = false;
+      function onBefore() { printStarted = true; }
+      function onAfter() {
+        printStarted = true;
+        document.body.classList.remove('admin-print');
+        cleanup();
+      }
+      function cleanup() {
+        window.removeEventListener('beforeprint', onBefore);
+        window.removeEventListener('afterprint', onAfter);
+      }
+      window.addEventListener('beforeprint', onBefore);
+      window.addEventListener('afterprint', onAfter);
+      /* 사용자 제스처(click) 안에서 동기로 호출해야 모바일 브라우저가 인쇄 창을 띄웁니다. */
+      try { window.print(); } catch (e) {}
       window.setTimeout(function () {
-        window.print();
-        window.setTimeout(function () { document.body.classList.remove('admin-print'); }, 1200);
-      }, 80);
+        if (!printStarted) {
+          toast('이 앱 화면에서는 인쇄 창이 열리지 않습니다. 크롬·삼성 인터넷 또는 노트북에서 realbudongsan.github.io 를 열어 눌러 주세요.');
+        }
+      }, 800);
+      window.setTimeout(function () {
+        document.body.classList.remove('admin-print');
+        cleanup();
+      }, 1500);
     });
   }
   window.addEventListener('afterprint', function () {
