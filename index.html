@@ -1654,12 +1654,13 @@
   }
   .admin-printfoot{display:none}
   .admin-acts{
-    display:flex;gap:8px;
+    display:flex;flex-wrap:wrap;gap:8px;
     padding:12px clamp(16px,3.4vw,24px) calc(12px + env(safe-area-inset-bottom));
     border-top:1px solid var(--line);
     background:var(--paper);
   }
-  .admin-acts .btn{flex:1 1 0;min-width:0;min-height:46px;font-size:13px}
+  .admin-acts .btn{flex:1 1 0;min-width:0;min-height:46px;font-size:13px;padding:0 12px;white-space:nowrap}
+  @media (max-width:599px){ .admin-acts #adminCopy{flex-basis:100%} }
   @media (min-width:720px){ .admin-acts{padding-bottom:12px} }
 
   .admin-toast{
@@ -5283,6 +5284,10 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9V4h10v5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><rect x="4" y="9" width="16" height="7.5" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 14h10v6H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
         인쇄 (A4)
       </button>
+      <button class="btn btn-outline" type="button" id="adminPdfSave">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 10.5l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18.5h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        PDF 저장
+      </button>
     </div>
   </div>
 </div>
@@ -6419,8 +6424,19 @@
       }
       var bytes = assemblePdf(jpegs);
       var d = new Date();
-      var name = '리얼부동산_비공개매물_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.pdf';
-      return { bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }), name: name, pages: jpegs.length };
+      var ymd = '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+      /* 삼성 모바일 프린트(Samsung Mobile Print)는 한글 파일명을 읽지 못해 영문·ASCII 이름만 쓴다. */
+      var base = 'realbudongsan_private_' + ymd;
+      try {
+        var items = listingsOf(DATA);
+        var item = items && items[ACTIVE];
+        if (item) {
+          var no = item.no != null ? parseInt(item.no, 10) : (ACTIVE + 1);
+          if (!isNaN(no) && no > 0) base = 'realbudongsan_listing_' + no + '_' + ymd;
+        }
+      } catch (e) {}
+      var name = base + '.pdf';
+      return { bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }), name: name, title: base, pages: jpegs.length };
     }
 
     function pendingFigures() {
@@ -6454,10 +6470,13 @@
   })();
 
   var printBtn = document.getElementById('adminPrint');
-  if (printBtn) {
+  var saveBtn = document.getElementById('adminPdfSave');
+  if (printBtn || saveBtn) {
     var pdfBusy = false;
+    var PDF_MSG_SAVED = 'PDF가 저장되었습니다. 파일에서 열어 ‘모바일 인쇄’로 보내 주세요.';
+    var PDF_MSG_FALLBACK = 'A4 PDF가 저장되었습니다. 파일에서 공유 → ‘모바일 인쇄’를 선택해 주세요.';
 
-    function pdfDownload(pdf) {
+    function pdfDownload(pdf, doneMsg) {
       var made = false;
       try {
         var url = URL.createObjectURL(pdf.blob);
@@ -6475,7 +6494,7 @@
           try { URL.revokeObjectURL(url); } catch (e2) {}
         }, 5000);
       } catch (e) { made = false; }
-      toast(made ? 'A4 PDF가 저장되었습니다. 파일에서 공유 → ‘모바일 인쇄’를 선택해 주세요.' : 'A4 PDF를 저장하지 못했습니다. 다시 눌러 주세요.');
+      toast(made ? (doneMsg || PDF_MSG_FALLBACK) : 'A4 PDF를 저장하지 못했습니다. 다시 눌러 주세요.');
     }
 
     function pdfShare(pdf) {
@@ -6489,62 +6508,88 @@
         pdfDownload(pdf);
         return Promise.resolve();
       }
-      return navigator.share({ files: [file], title: '비공개 매물 자료 (A4)' }).catch(function (err) {
+      /* 공유 시트에는 영문 파일명(확장자 제외)만 제목으로 넘겨 삼성 모바일 프린트가 파일명을 읽게 한다. */
+      return navigator.share({ files: [file], title: pdf.title || pdf.name }).catch(function (err) {
         var nm = err && err.name;
         if (nm === 'AbortError') return;
         pdfDownload(pdf);
       });
     }
 
-    printBtn.addEventListener('click', function () {
-      if (AdminPdf.isTouch()) {
+    function buildPdf() {
+      try { return AdminPdf.build(); } catch (err) { return null; }
+    }
+
+    function waitFigures(cb) {
+      var wait = null;
+      try { wait = AdminPdf.pendingFigures(); } catch (e) { wait = null; }
+      if (wait) wait.then(cb); else cb();
+    }
+
+    if (printBtn) {
+      printBtn.addEventListener('click', function () {
+        if (AdminPdf.isTouch()) {
+          if (pdfBusy) return;
+          pdfBusy = true;
+          waitFigures(function () {
+            var pdf = buildPdf();
+            if (!pdf) {
+              pdfBusy = false;
+              toast('A4 PDF를 만들지 못했습니다. 잠시 후 다시 눌러 주세요.');
+              return;
+            }
+            pdfShare(pdf).then(function () { pdfBusy = false; }, function () { pdfBusy = false; });
+          });
+          return;
+        }
+
+        /* 데스크톱: 기존 브라우저 인쇄 창 */
+        var wasPin = !pinModal.hidden;
+        if (wasPin) show(pinModal, false);
+        document.body.classList.add('admin-print');
+        var printStarted = false;
+        function onBefore() { printStarted = true; }
+        function onAfter() {
+          printStarted = true;
+          document.body.classList.remove('admin-print');
+          cleanup();
+        }
+        function cleanup() {
+          window.removeEventListener('beforeprint', onBefore);
+          window.removeEventListener('afterprint', onAfter);
+        }
+        window.addEventListener('beforeprint', onBefore);
+        window.addEventListener('afterprint', onAfter);
+        /* 사용자 제스처(click) 안에서 동기로 호출해야 모바일 브라우저가 인쇄 창을 띄웁니다. */
+        try { window.print(); } catch (e) {}
+        window.setTimeout(function () {
+          if (!printStarted) {
+            toast('이 앱 화면에서는 인쇄 창이 열리지 않습니다. 크롬·삼성 인터넷 또는 노트북에서 realbudongsan.github.io 를 열어 눌러 주세요.');
+          }
+        }, 800);
+        window.setTimeout(function () {
+          document.body.classList.remove('admin-print');
+          cleanup();
+        }, 1500);
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function () {
         if (pdfBusy) return;
         pdfBusy = true;
-        var start = function () {
-          var pdf = null;
-          try { pdf = AdminPdf.build(); } catch (err) { pdf = null; }
+        waitFigures(function () {
+          var pdf = buildPdf();
           if (!pdf) {
             pdfBusy = false;
             toast('A4 PDF를 만들지 못했습니다. 잠시 후 다시 눌러 주세요.');
             return;
           }
-          pdfShare(pdf).then(function () { pdfBusy = false; }, function () { pdfBusy = false; });
-        };
-        var wait = null;
-        try { wait = AdminPdf.pendingFigures(); } catch (e) { wait = null; }
-        if (wait) wait.then(start); else start();
-        return;
-      }
-
-      /* 데스크톱: 기존 브라우저 인쇄 창 */
-      var wasPin = !pinModal.hidden;
-      if (wasPin) show(pinModal, false);
-      document.body.classList.add('admin-print');
-      var printStarted = false;
-      function onBefore() { printStarted = true; }
-      function onAfter() {
-        printStarted = true;
-        document.body.classList.remove('admin-print');
-        cleanup();
-      }
-      function cleanup() {
-        window.removeEventListener('beforeprint', onBefore);
-        window.removeEventListener('afterprint', onAfter);
-      }
-      window.addEventListener('beforeprint', onBefore);
-      window.addEventListener('afterprint', onAfter);
-      /* 사용자 제스처(click) 안에서 동기로 호출해야 모바일 브라우저가 인쇄 창을 띄웁니다. */
-      try { window.print(); } catch (e) {}
-      window.setTimeout(function () {
-        if (!printStarted) {
-          toast('이 앱 화면에서는 인쇄 창이 열리지 않습니다. 크롬·삼성 인터넷 또는 노트북에서 realbudongsan.github.io 를 열어 눌러 주세요.');
-        }
-      }, 800);
-      window.setTimeout(function () {
-        document.body.classList.remove('admin-print');
-        cleanup();
-      }, 1500);
-    });
+          pdfDownload(pdf, PDF_MSG_SAVED);
+          pdfBusy = false;
+        });
+      });
+    }
   }
   window.addEventListener('afterprint', function () {
     document.body.classList.remove('admin-print');
