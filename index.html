@@ -2099,6 +2099,13 @@
     color:var(--ink);
     word-break:keep-all;
   }
+  /* 제목 가운데 '부동산ㆍ금융 한눈에 보기'는 고딕 볼드로 또렷하게 */
+  .brief-title-name{
+    font-family:var(--font-body);
+    font-weight:700;
+    letter-spacing:-.02em;
+    color:var(--ink);
+  }
   .brief-date{
     font-family:var(--font-num);
     font-weight:700;
@@ -4566,11 +4573,17 @@
     return briefDateLabel(b) + briefRestLabel(b);
   }
 
+  function appendBriefTitleParts(el, b) {
+    el.appendChild(briefSpan('brief-date', briefDateLabel(b)));
+    el.appendChild(document.createTextNode(' '));
+    el.appendChild(briefSpan('brief-title-name', BRIEF_TITLE));
+    el.appendChild(document.createTextNode(']-' + BRIEF_BRAND));
+  }
+
   function renderBriefTitle(el, b) {
     if (!el) return;
     el.textContent = '';
-    el.appendChild(briefSpan('brief-date', briefDateLabel(b)));
-    el.appendChild(document.createTextNode(briefRestLabel(b)));
+    appendBriefTitleParts(el, b);
   }
 
   function renderBrief(b) {
@@ -4663,8 +4676,7 @@
     var main = briefSpan('brief-main');
 
     var title = briefSpan('brief-title');
-    title.appendChild(briefSpan('brief-date', briefDateLabel(b)));
-    title.appendChild(document.createTextNode(briefRestLabel(b)));
+    appendBriefTitleParts(title, b);
 
     var meta = briefSpan('brief-meta');
     if (opts.pill) meta.appendChild(briefSpan('brief-pill', opts.pill));
