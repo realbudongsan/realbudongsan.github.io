@@ -2405,9 +2405,10 @@
     border-radius:var(--r-sm);
     background:color-mix(in srgb, var(--burgundy) 6%, var(--paper));
     border:1px solid color-mix(in srgb, var(--burgundy) 18%, transparent);
-    font-size:13.4px;
-    line-height:1.76;
-    color:var(--ink-soft);
+    font-size:16px;
+    line-height:1.48;
+    font-weight:700;
+    color:var(--ink);
     word-break:keep-all;
   }
   @media (prefers-color-scheme: dark){
@@ -2422,13 +2423,12 @@
     gap:7px;
     margin-bottom:6px;
     font-family:var(--font-display);
-    font-size:11px;
+    font-size:16px;
+    line-height:1.48;
     font-weight:700;
-    letter-spacing:.14em;
-    color:var(--burgundy);
+    color:var(--ink);
   }
   .brief-line-k::before{content:"";width:12px;height:1.5px;background:var(--gold);display:block;flex:none}
-  @media (prefers-color-scheme: dark){ .brief-line-k{color:var(--gold)} }
   .brief-items{list-style:none;margin:0;padding:0}
   .brief-item{
     position:relative;
@@ -2451,25 +2451,25 @@
   @media (prefers-color-scheme: dark){ .brief-num{color:var(--gold)} }
   @media (max-width:420px){
     .brief-item{padding-left:26px}
-    .brief-p{font-size:12.6px}
   }
   .sheet-body h3.brief-h{
     margin:0 0 7px;
     padding:0;
     border:0;
     font-family:var(--font-display);
-    font-size:14.6px;
+    font-size:16px;
     font-weight:700;
-    line-height:1.52;
+    line-height:1.4;
     letter-spacing:-.015em;
     color:var(--ink);
     word-break:keep-all;
   }
   .brief-p{
     margin:0 0 9px;
-    font-size:12.9px;
-    line-height:1.82;
-    color:var(--ink-soft);
+    font-size:16px;
+    line-height:1.48;
+    font-weight:700;
+    color:var(--ink);
     word-break:keep-all;
   }
   .brief-src{
