@@ -57,10 +57,10 @@
 <body>
 <main class="wrap">
   <header class="head">
-    <h1 id="dayTitle" class="day-title">[26.12.25(금) 부동산ㆍ금융 한눈에 보기]</h1>
+    <h1 id="dayTitle" class="day-title">[26.12.26(토) 부동산ㆍ금융 한눈에 보기]</h1>
     <div id="lineBox" class="line-box">
       <p class="line-k">오늘의 한 줄</p>
-      <p id="todayLine" class="line-text">금리는 은행 마진을 압박하고 집값은 숨을 고르는 연말, 수익률 숫자보다 계약 조건과 실질 비용을 꼼꼼히 따져 보실 때입니다.</p>
+      <p id="todayLine" class="line-text">매수세가 꺾이고 금리 부담이 이어지는 연말, 서두르기보다 자금 계획과 계약 조건을 먼저 살펴보실 때입니다.</p>
     </div>
   </header>
   <ol id="feed" class="feed" aria-label="오늘의 핵심 기사"></ol>
@@ -73,61 +73,61 @@
   'use strict';
   var DAILY_TITLE = '부동산ㆍ금융 한눈에 보기';
 
-  /* 2026-12-25 기준 최신 브리핑 스냅샷.
+  /* 2026-12-26 기준 최신 브리핑 스냅샷.
      홈페이지(index.html)의 MORNING_BRIEFS[0]과 같은 내용이며,
      아래 fetch가 실패해도 이 데이터로 화면이 바로 그려집니다. */
   var DAILY_SNAPSHOT = {
-  "date": "26.12.25",
-  "weekday": "금요일",
-  "line": "금리는 은행 마진을 압박하고 집값은 숨을 고르는 연말, 수익률 숫자보다 계약 조건과 실질 비용을 꼼꼼히 따져 보실 때입니다.",
+  "date": "26.12.26",
+  "weekday": "토요일",
+  "line": "매수세가 꺾이고 금리 부담이 이어지는 연말, 서두르기보다 자금 계획과 계약 조건을 먼저 살펴보실 때입니다.",
   "items": [
     {
-      "head": "서울 아파트값 3년 8개월 만 최대 낙폭(-0.11%)",
-      "body": "강남 3구·한강벨트 약세에 12곳 하락, 전세 오름폭 절반.",
+      "head": "서울 아파트 매매수급지수 100.8…강남권 매수세 2년11개월 만 최저",
+      "body": "강남3구·강동 86.3 급락, 전세는 110.6 수요 우위 지속",
+      "source": "매일경제",
+      "url": "https://www.mk.co.kr/news/realestate/12242755"
+    },
+    {
+      "head": "강북 신축 분양권 하락 거래 45.8%…상승 거래 앞질러",
+      "body": "잔금대출 규제 부담에 은평 신축 등 급매·조정세 확산",
+      "source": "매일경제",
+      "url": "https://www.mk.co.kr/news/realestate/12243041"
+    },
+    {
+      "head": "23억 소형 vs 32억 국평…'디에이치 반포124' 내년 초 청약",
+      "body": "내년 12월 입주로 잔금 촉박, 25억 초과 주담대 2억 제한",
+      "source": "매일경제",
+      "url": "https://www.mk.co.kr/news/realestate/12242789"
+    },
+    {
+      "head": "고교학점제·내신 5등급 여파…5대 학군지 고1 전입생 급감",
+      "body": "2024년 375명→올해 10명, 전세 상승률도 타 구보다 낮아",
       "source": "한국경제",
-      "url": "https://www.hankyung.com/article/202612240852i"
+      "url": "https://www.hankyung.com/article/2026122522661"
     },
     {
-      "head": "은마 30억·잠실주공5단지 40억 선 붕괴",
-      "body": "대출·세금·재초환 부담에 최고가 대비 9~15억 낮아졌어요.",
-      "source": "한국경제",
-      "url": "https://www.hankyung.com/article/2026122414791"
-    },
-    {
-      "head": "서울 주택 평균 월세 135만 8천 원 돌파",
-      "body": "수도권 평균 115만원, 서울 아파트 월세 비중 50% 돌파.",
+      "head": "해 넘기는 대형 오피스 매각전…스테이트남산·도곡타워 1월 입찰",
+      "body": "남산 8천억·르네스퀘어 6.7천억·도곡타워 등 내년 초 속도",
       "source": "매일경제",
-      "url": "https://www.mk.co.kr/news/society/12241963"
+      "url": "https://www.mk.co.kr/news/realestate/12242935"
     },
     {
-      "head": "오피스텔 수익률 역대 최고(전국 5.9%·서울 5.15%)",
-      "body": "매매가 하락 착시도 커 공실·금리 반영 실질수익률 점검 필수.",
-      "source": "매경ECONOMY",
-      "url": "https://www.mk.co.kr/news/economy/12242339"
+      "head": "“40억 건물주도 은퇴 고민”…부자들 최대 관심 '상속·세금'",
+      "body": "금융자산 10억+ 부자 54.5만명, 부동산 비중 55.6% 대비 필요",
+      "source": "매일경제",
+      "url": "https://www.mk.co.kr/news/realestate/12242785"
     },
     {
-      "head": "잠실 신축 상가 '렌트프리' 뒷계약 사기 고발",
-      "body": "수개월 월세 면제를 숨기고 6%대 수익률로 분양해 고발됐어요.",
+      "head": "美 연준 새해에도 금리 인상 전망…1·3월 연속 인상 가능성",
+      "body": "이달 4.00~4.25% 인상, 내년 말 4.6% 전망…금리 부담 지속",
       "source": "헤럴드경제",
-      "url": "https://biz.heraldcorp.com/article/10979637"
+      "url": "https://biz.heraldcorp.com/article/10979901"
     },
     {
-      "head": "5대 은행 예대금리차 0.94%p, 첫 1%p 붕괴",
-      "body": "예금금리 급등·기업대출 경쟁 탓, 추후 심사 깐깐해질 수 있어요.",
-      "source": "매일경제",
-      "url": "https://www.mk.co.kr/news/economy/12242568"
-    },
-    {
-      "head": "강남 고가주택·청약 대기자, 대부업체 문의 급증",
-      "body": "대출 한도 제한에 연 7% 고금리로 세금·분양대금 메우는 추세.",
+      "head": "30대 부동산 보유 비중 56.7%→44.5% 급락…금리·소득 부담 겹쳐",
+      "body": "1인 가구 증가·주담대 금리 상승에 자산 격차 확대",
       "source": "헤럴드경제",
-      "url": "https://biz.heraldcorp.com/article/10979632"
-    },
-    {
-      "head": "보금자리론 '성과급 페널티' 완화, 3년 평균 인정",
-      "body": "연소득 30% 넘게 오르면 3개년 평균 적용해 문턱이 낮아져요.",
-      "source": "매일경제",
-      "url": "https://www.mk.co.kr/news/realestate/12242571"
+      "url": "https://biz.heraldcorp.com/article/10980295"
     }
   ]
 };
