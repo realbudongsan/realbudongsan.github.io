@@ -2145,8 +2145,9 @@
   /* 지난 기사 보기 토글 · 스크롤 목록 · 월별 묶음 */
   .brief-panel{display:grid;min-width:0}
 
-  /* 오늘 브리핑 카톡 공유 버튼 */
+  /* 오늘 브리핑 카톡 공유 버튼 + 카카오톡 채널 계속 구독(무료) 버튼 */
   .brief-share{display:grid;gap:8px;margin-top:10px;min-width:0}
+  .brief-share-actions{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:8px;min-width:0}
   .brief-share-btn{
     width:100%;
     min-width:0;
@@ -2154,14 +2155,15 @@
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    gap:8px;
-    padding:12px 18px;
+    gap:6px;
+    padding:12px 8px;
     font:inherit;
-    font-family:var(--font-display);
-    font-size:14px;
+    font-family:var(--font-body);
+    font-size:clamp(12.6px, 3.55vw, 14px);
     font-weight:700;
-    letter-spacing:-.01em;
+    letter-spacing:-.02em;
     line-height:1.4;
+    white-space:nowrap;
     color:#FDF8F1;
     background:var(--burgundy);
     border:1px solid color-mix(in srgb, var(--gold) 42%, var(--burgundy));
@@ -2173,9 +2175,39 @@
   .brief-share-btn:active{transform:translateY(1px)}
   .brief-share-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .brief-share-ico{display:grid;place-items:center;flex:none;color:#E8CFA4}
+  .brief-share-ico svg{width:15px;height:15px}
+  .brief-sub-btn{
+    width:100%;
+    min-width:0;
+    min-height:48px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:12px 8px;
+    font:inherit;
+    font-family:var(--font-body);
+    font-size:clamp(12.6px, 3.55vw, 14px);
+    font-weight:700;
+    letter-spacing:-.02em;
+    line-height:1.4;
+    white-space:nowrap;
+    text-decoration:none;
+    color:#FFFFFF;
+    background:#1E5B45;
+    border:1px solid #2E7A5E;
+    border-radius:var(--r-md);
+    cursor:pointer;
+    transition:background .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .brief-sub-btn:hover{background:#164836;box-shadow:0 12px 24px -18px rgba(15,61,45,.85)}
+  .brief-sub-btn:active{transform:translateY(1px)}
+  .brief-sub-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .brief-sub-ico{display:grid;place-items:center;flex:none;color:#CDEFDD}
+  .brief-sub-ico svg{width:15px;height:15px}
   @media (prefers-reduced-motion:reduce){
-    .brief-share-btn{transition:none}
-    .brief-share-btn:active{transform:none}
+    .brief-share-btn,.brief-sub-btn{transition:none}
+    .brief-share-btn:active,.brief-sub-btn:active{transform:none}
   }
   .brief-share-note{
     margin:0;
@@ -2205,10 +2237,15 @@
     .brief-share-btn{background:var(--burgundy);border-color:color-mix(in srgb, var(--gold) 48%, var(--burgundy))}
     .brief-share-btn:hover{background:var(--burgundy-ink)}
     .brief-share-ico{color:#E9CFA2}
+    .brief-sub-btn{background:#236B51;border-color:#3C9373}
+    .brief-sub-btn:hover{background:#1D5B45}
+    .brief-sub-ico{color:#D6F3E4}
   }
   @media (min-width:720px){
     .brief-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-    .brief-share-btn{width:auto;flex:none;padding-inline:24px}
+    .brief-share-actions{display:flex;gap:10px;flex:none}
+    .brief-share-btn{width:auto;flex:none;padding-inline:22px;font-size:14px}
+    .brief-sub-btn{width:auto;flex:none;padding-inline:22px;font-size:14px}
     .brief-share-note{text-align:left}
     .brief-share-fallback{flex:1 1 100%}
   }
@@ -2578,13 +2615,21 @@
 
       <!-- 오늘(최신) 브리핑을 기사 제목·요약·출처가 담긴 카톡 문구로 공유·복사하는 버튼 -->
       <div class="brief-share" data-brief-share-bar hidden>
-        <button class="brief-share-btn" type="button" data-brief-share>
-          <span class="brief-share-ico" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5V4.5m0 0L7.8 8.7M12 4.5l4.2 4.2M5 13.5v4.2A1.8 1.8 0 0 0 6.8 19.5h10.4A1.8 1.8 0 0 0 19 17.7v-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-          <span>오늘 브리핑 카톡 공유</span>
-        </button>
-        <p class="brief-share-note" data-brief-share-note>오늘의 기사 제목·요약·출처가 담긴 카톡 공유 문구를 준비합니다.</p>
+        <div class="brief-share-actions">
+          <button class="brief-share-btn" type="button" data-brief-share>
+            <span class="brief-share-ico" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5V4.5m0 0L7.8 8.7M12 4.5l4.2 4.2M5 13.5v4.2A1.8 1.8 0 0 0 6.8 19.5h10.4A1.8 1.8 0 0 0 19 17.7v-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>오늘 브리핑 카톡 공유</span>
+          </button>
+          <a class="brief-sub-btn" href="https://pf.kakao.com/_qPCkX" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 채널 추가: 리얼부동산중개법인 주식회사 (계속 구독 무료)">
+            <span class="brief-sub-ico" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4.2c-4.7 0-8.4 3.1-8.4 7 0 2.2 1.2 4.2 3.1 5.5l-.8 3.1 3.4-1.7c.9.2 1.8.4 2.7.4 4.7 0 8.4-3.1 8.4-7s-3.7-7.3-8.4-7.3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8.8v4.6M9.7 11.1h4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span>계속 구독(무료)</span>
+          </a>
+        </div>
+        <p class="brief-share-note" data-brief-share-note>매일 아침(일요일 제외) 카톡으로 받아 보시려면<br>‘계속 구독(무료)’에서 채널을 추가해 주세요.</p>
         <pre class="brief-share-fallback" data-brief-share-fallback hidden></pre>
       </div>
 
@@ -5019,11 +5064,6 @@
 
   if (briefShareBarEl && briefShareBtnEl && briefs.length) {
     briefShareBarEl.hidden = false;
-    if (briefShareNoteEl) {
-      briefShareNoteEl.textContent = briefCanShare()
-        ? '공유 창이 열리면 카카오톡을 선택해 보내 주세요.'
-        : '카톡 공유 문구를 클립보드에 복사합니다.';
-    }
 
     briefShareBtnEl.addEventListener('click', function () {
       var b = briefs[0];
