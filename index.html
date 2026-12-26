@@ -2455,17 +2455,21 @@
     }
   }
   .brief-line-k{
-    display:flex;
-    align-items:center;
-    gap:7px;
-    margin-bottom:6px;
+    display:inline-block;
+    margin-bottom:8px;
+    padding:3px 11px;
+    border-radius:7px;
+    background:#EAF2EE;
+    color:#1E5B45;
     font-family:var(--font-body);
     font-size:16px;
-    line-height:1.48;
+    line-height:1.35;
     font-weight:700;
-    color:var(--ink);
+    letter-spacing:-.01em;
   }
-  .brief-line-k::before{content:"";width:12px;height:1.5px;background:var(--gold);display:block;flex:none}
+  @media (prefers-color-scheme: dark){
+    .brief-line-k{background:#22483C;color:#D9F0E5}
+  }
   .brief-items{list-style:none;margin:0;padding:0}
   .brief-item{
     position:relative;
