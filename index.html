@@ -34,10 +34,10 @@
 }
 </script>
 <script>
-/* 상단 메뉴 4개 섹션(브리핑·매물 안내·인사말·프로세스)은 한 번에 하나만 보여 준다.
+/* 상단 메뉴 5개 섹션(브리핑·매수ㆍ매도주문·매물 안내·인사말·프로세스)은 한 번에 하나만 보여 준다.
    첫 화면이 다른 섹션으로 깜빡이지 않도록 문서를 그리기 전에 지금 보여 줄 뷰를 정해 둔다. */
 (function () {
-  var ids = ['morning-briefs', 'listings', 'greeting', 'process'];
+  var ids = ['morning-briefs', 'order', 'listings', 'greeting', 'process'];
   var h = (location.hash || '').slice(1);
   try { h = decodeURIComponent(h); } catch (e) {}
   document.documentElement.classList.add('js-views');
@@ -100,9 +100,10 @@
 
   *,*::before,*::after{box-sizing:border-box}
   [hidden]{display:none !important}
-  /* 뷰 전환: 상단 메뉴의 네 섹션은 한 번에 하나만 화면에 표시한다. 오시는 길(#visit)·푸터는 공통. */
+  /* 뷰 전환: 상단 메뉴의 다섯 섹션은 한 번에 하나만 화면에 표시한다. 오시는 길(#visit)·푸터는 공통. */
   html.js-views .view-sec{display:none}
   html.js-views[data-view="morning-briefs"] #morning-briefs,
+  html.js-views[data-view="order"] #order,
   html.js-views[data-view="listings"] #listings,
   html.js-views[data-view="greeting"] #greeting,
   html.js-views[data-view="process"] #process{display:block}
@@ -125,7 +126,8 @@
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
     overflow-x:clip;
-    padding-bottom:calc(76px + env(safe-area-inset-bottom));
+    /* v2: 하단 고정 상담 바(전화·카톡 채널·문자)가 어느 폭에서도 본문 끝을 가리지 않도록 여백 확보 */
+    padding-bottom:calc(88px + env(safe-area-inset-bottom));
   }
   img{max-width:100%;display:block;height:auto}
   h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-.01em}
@@ -452,20 +454,24 @@
     border:1px solid color-mix(in srgb, var(--burgundy) 28%, transparent);
     border-radius:999px;
   }
-  @media (min-width:760px){ .topnav-call{display:inline-flex} }
-  @media (max-width:559px){
+  @media (min-width:900px){ .topnav-call{display:inline-flex} }
+  /* v2 r2: 6개 탭(브리핑·매수ㆍ매도주문·매물 안내·인사말·프로세스·오시는 길)이 좁은 화면에서도
+     잘리거나 겹치지 않도록 720px 미만은 3열 × 2줄 칩 배치로, 그 이상은 한 줄로 보여 준다. */
+  @media (max-width:719px){
     .topnav-brand{display:none}
-    .topnav-links{width:100%;justify-content:space-between;gap:4px}
-    .topnav-links a{min-height:36px;padding:6px 8px;font-size:12.5px;letter-spacing:-.02em}
+    .topnav-inner{gap:0}
+    .topnav-links{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow-x:visible}
+    .topnav-links li{display:flex;min-width:0}
+    .topnav-links a{flex:1 1 auto;width:100%;min-width:0;min-height:36px;padding:6px 4px;font-size:13px;letter-spacing:-.03em}
   }
   @media (max-width:420px){
     .topnav-inner{padding-block:6px}
     .topnav-links{gap:3px}
-    .topnav-links a{min-height:34px;padding:6px 5px;font-size:12px;letter-spacing:-.03em;border-radius:9px}
+    .topnav-links a{min-height:34px;padding:6px 4px;font-size:12px;letter-spacing:-.03em;border-radius:9px}
   }
   @media (max-width:359px){
     .topnav-links{gap:2px}
-    .topnav-links a{padding:6px 4px;font-size:11.5px}
+    .topnav-links a{padding:6px 3px;font-size:11.5px}
   }
 
   /* ---------- 45초 소개 쇼츠 ---------- */
@@ -1748,29 +1754,83 @@
   .foot-inner{display:grid;gap:8px;text-align:center;justify-items:center}
   .foot-copy{font-size:10.5px;color:var(--muted);letter-spacing:.06em}
 
-  /* ---------- sticky call bar (mobile) ---------- */
+  /* ---------- 하단 고정 상담 바 (v2) : 전화 · 카톡 채널 · 문자 — 모바일·데스크톱 공통 ---------- */
   .callbar{
     position:fixed;
     left:0;right:0;bottom:0;
     z-index:60;
-    display:flex;
-    gap:8px;
     padding:10px 12px calc(10px + env(safe-area-inset-bottom));
     background:var(--paper);
-    background:color-mix(in srgb, var(--paper) 92%, transparent);
+    background:color-mix(in srgb, var(--paper) 94%, transparent);
     backdrop-filter:blur(14px);
     -webkit-backdrop-filter:blur(14px);
     border-top:1px solid var(--line);
+    box-shadow:0 -12px 28px -24px rgba(28,25,23,.55);
   }
-  .callbar .btn{flex:1 1 0;min-width:0;min-height:48px}
-  .callbar .btn-outline{color:var(--ink-soft)}
-  @media (max-width:420px){
-    .callbar{gap:6px;padding-inline:10px}
-    .callbar .btn{padding-inline:8px;gap:6px;font-size:13px;white-space:nowrap}
+  .callbar-inner{
+    display:flex;
+    gap:8px;
+    width:100%;
+    max-width:560px;
+    margin-inline:auto;
+  }
+  .callbar .cb-btn{
+    flex:1 1 0;
+    min-width:0;
+    min-height:50px;
+    padding:0 10px;
+    gap:7px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:14px;
+    border:1px solid transparent;
+    font-family:var(--font-body);
+    font-size:15.5px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    line-height:1;
+    text-decoration:none;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:transform .16s ease, background-color .16s ease, border-color .16s ease;
+  }
+  .callbar .cb-btn:active{transform:translateY(1px)}
+  .callbar .cb-btn svg{flex:none}
+  .callbar .cb-call{
+    background:linear-gradient(180deg,#C4A268,#B4925A);
+    color:#2A1A12;
+    border-color:rgba(255,255,255,.25);
+    box-shadow:0 8px 20px -14px rgba(0,0,0,.8);
+  }
+  .callbar .cb-call:hover{background:linear-gradient(180deg,#CFAE76,#BE9C64)}
+  .callbar .cb-kakao{
+    background:#1E5B45;
+    color:#FFFFFF;
+    border-color:#1E5B45;
+    box-shadow:0 8px 20px -14px rgba(0,0,0,.8);
+  }
+  .callbar .cb-kakao:hover{background:#236B52;border-color:#236B52}
+  .callbar .cb-sms{
+    background:var(--paper);
+    color:var(--burgundy);
+    border-color:var(--line-strong);
+  }
+  .callbar .cb-sms:hover{border-color:var(--burgundy);background:rgba(107,29,47,.05)}
+  @media (prefers-color-scheme: dark){
+    .callbar .cb-kakao{box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+    .callbar .cb-sms{color:var(--gold);border-color:var(--line-strong)}
+    .callbar .cb-sms:hover{border-color:var(--gold);background:rgba(201,167,111,.1)}
+  }
+  @media (max-width:380px){
+    .callbar{padding-inline:10px}
+    .callbar-inner{gap:6px}
+    .callbar .cb-btn{padding-inline:6px;gap:5px;font-size:14px}
   }
   @media (min-width:720px){
-    .callbar{display:none}
-    body{padding-bottom:0}
+    .callbar{padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+    .callbar-inner{gap:10px}
+    body{padding-bottom:98px}
   }
 
   /* ---------- modal ---------- */
@@ -2549,6 +2609,406 @@
     line-height:1.72;
     color:var(--muted);
   }
+  /* =====================================================================
+     v2 새 요소 (index.html 에는 없는 블록)
+     ① 하단 고정 상담 바 스타일은 위 callbar 블록에서 교체
+     ② 질문 예시 칩 (매수·투자 문의)  ③ 계약 이후 원스톱 지원 4칸
+     ④ 자주 묻는 질문(FAQ) 아코디언    ⑤ 질문 칩 → 상담 안내 모달
+     ===================================================================== */
+
+  /* ---------- ② 질문 예시 칩 ---------- */
+  .ask-chips{
+    margin:2px 0 4px;
+    padding:18px 16px 14px;
+    background:linear-gradient(135deg, color-mix(in srgb, var(--gold) 13%, var(--paper)) 0%, var(--paper) 58%);
+    border:1px solid color-mix(in srgb, var(--gold) 40%, var(--line));
+    border-radius:var(--r-lg);
+    box-shadow:var(--shadow);
+  }
+  @media (min-width:720px){ .ask-chips{padding:22px 24px 18px} }
+  .ask-chips .eyebrow{margin-bottom:6px}
+  .ask-chips-k{
+    font-family:var(--font-body);
+    font-size:clamp(19px,3vw,23px);
+    font-weight:800;
+    letter-spacing:-.03em;
+    line-height:1.38;
+    color:var(--ink);
+    word-break:keep-all;
+  }
+  .ask-chips-note{
+    margin-top:7px;
+    font-size:15px;
+    line-height:1.68;
+    color:var(--ink-soft);
+    word-break:keep-all;
+  }
+  .ask-chip-list{
+    margin-top:14px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+  }
+  @media (min-width:720px){
+    .ask-chip-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  }
+  .ask-chip{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:100%;
+    min-height:50px;
+    padding:11px 12px 11px 12px;
+    text-align:left;
+    background:var(--paper);
+    border:1.5px solid color-mix(in srgb, var(--burgundy) 32%, transparent);
+    border-radius:14px;
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:15.5px;
+    font-weight:700;
+    letter-spacing:-.025em;
+    line-height:1.42;
+    cursor:pointer;
+    transition:border-color .16s ease, background-color .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .ask-chip:hover,
+  .ask-chip:focus-visible{
+    border-color:var(--burgundy);
+    background:color-mix(in srgb, var(--burgundy) 6%, var(--paper));
+    box-shadow:0 8px 18px -14px rgba(28,25,23,.55);
+  }
+  .ask-chip:active{transform:translateY(1px)}
+  .ask-chip-ico{
+    flex:none;
+    width:24px;height:24px;
+    border-radius:50%;
+    display:grid;place-items:center;
+    background:var(--burgundy);
+    color:#FDF8F1;
+    font-family:var(--font-num);
+    font-size:11.5px;
+    font-weight:800;
+    line-height:1;
+  }
+  .ask-chip-t{flex:1 1 auto;min-width:0;word-break:keep-all}
+  .ask-chip-arr{flex:none;display:inline-grid;place-items:center;color:var(--muted)}
+  .ask-chip:hover .ask-chip-arr{color:var(--burgundy)}
+  @media (prefers-color-scheme: dark){
+    .ask-chip{border-color:color-mix(in srgb, var(--gold) 40%, transparent)}
+    .ask-chip:hover,.ask-chip:focus-visible{border-color:var(--gold);background:color-mix(in srgb, var(--gold) 10%, var(--paper))}
+    .ask-chip-ico{background:var(--gold);color:#1C1917}
+    .ask-chip:hover .ask-chip-arr{color:var(--gold)}
+  }
+  .ask-chips-hint{
+    margin-top:10px;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--muted);
+  }
+
+  /* ---------- ③ 계약 이후 원스톱 지원 4칸 ---------- */
+  .onestop{
+    margin-top:clamp(26px,4.6vw,44px);
+    scroll-margin-top:calc(var(--topnav-h,55px) + 12px);
+  }
+  .os-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(22px,3.4vw,29px);
+    letter-spacing:-.02em;
+    line-height:1.3;
+    color:var(--ink);
+  }
+  .os-partner{
+    display:inline-flex;
+    align-items:center;
+    max-width:100%;
+    margin-top:11px;
+    padding:7px 14px;
+    border-radius:999px;
+    background:#1E5B45;
+    color:#FFFFFF;
+    font-size:15px;
+    font-weight:800;
+    letter-spacing:-.01em;
+    line-height:1.35;
+    word-break:keep-all;
+  }
+  .os-note{
+    margin-top:10px;
+    font-size:15px;
+    line-height:1.7;
+    color:var(--ink-soft);
+    word-break:keep-all;
+  }
+  .os-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    margin-top:16px;
+  }
+  @media (min-width:840px){
+    .os-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  }
+  .os-card{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--r-md);
+    padding:14px 12px 15px;
+    box-shadow:var(--shadow);
+  }
+  @media (min-width:720px){ .os-card{padding:18px 16px 18px} }
+  .os-ico{
+    width:38px;height:38px;
+    border-radius:11px;
+    display:grid;place-items:center;
+    background:color-mix(in srgb, var(--gold) 18%, var(--paper));
+    border:1px solid color-mix(in srgb, var(--gold) 48%, transparent);
+    color:var(--burgundy);
+    margin-bottom:10px;
+  }
+  @media (prefers-color-scheme: dark){ .os-ico{color:var(--gold)} }
+  .os-k{
+    font-family:var(--font-num);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.08em;
+    color:var(--gold-ink);
+  }
+  .os-card h4{
+    margin-top:4px;
+    font-family:var(--font-body);
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:-.025em;
+    line-height:1.4;
+    color:var(--ink);
+    word-break:keep-all;
+  }
+  .os-card p{
+    margin-top:8px;
+    font-size:15px;
+    line-height:1.66;
+    color:var(--ink-soft);
+    word-break:keep-all;
+  }
+  .os-fine{
+    margin-top:12px;
+    font-size:12.5px;
+    line-height:1.65;
+    color:var(--muted);
+    word-break:keep-all;
+  }
+
+  /* ---------- ④ 자주 묻는 질문 (FAQ) ---------- */
+  .faq{
+    margin-top:clamp(26px,4.6vw,44px);
+    scroll-margin-top:calc(var(--topnav-h,55px) + 12px);
+  }
+  .faq-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(22px,3.4vw,29px);
+    letter-spacing:-.02em;
+    line-height:1.3;
+    color:var(--ink);
+  }
+  .faq-list{margin-top:14px;display:grid;gap:8px}
+  .faq-item{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--r-md);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .faq-item summary{
+    list-style:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    min-height:56px;
+    padding:14px 14px 14px 14px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:700;
+    letter-spacing:-.025em;
+    line-height:1.45;
+    color:var(--ink);
+  }
+  @media (min-width:720px){ .faq-item summary{padding:16px 18px} }
+  .faq-item summary::-webkit-details-marker{display:none}
+  .faq-item summary::marker{content:""}
+  .faq-item summary:hover{background:color-mix(in srgb, var(--gold) 8%, transparent)}
+  .faq-item summary:focus-visible{outline:2px solid var(--burgundy);outline-offset:-2px;border-radius:var(--r-md)}
+  .faq-q{display:flex;align-items:flex-start;gap:10px;min-width:0;word-break:keep-all}
+  .faq-q::before{
+    content:"Q";
+    flex:none;
+    display:inline-grid;place-items:center;
+    width:24px;height:24px;
+    margin-top:1px;
+    border-radius:50%;
+    background:var(--burgundy);
+    color:#FDF8F1;
+    font-family:var(--font-num);
+    font-size:11.5px;
+    font-weight:800;
+    line-height:1;
+  }
+  @media (prefers-color-scheme: dark){ .faq-q::before{background:var(--gold);color:#1C1917} }
+  .faq-ico{
+    flex:none;
+    width:28px;height:28px;
+    border-radius:50%;
+    display:grid;place-items:center;
+    border:1px solid var(--line-strong);
+    color:var(--burgundy);
+    transition:transform .2s ease, background-color .2s ease, color .2s ease, border-color .2s ease;
+  }
+  @media (prefers-color-scheme: dark){ .faq-ico{color:var(--gold)} }
+  .faq-item[open] .faq-ico{
+    transform:rotate(180deg);
+    background:var(--burgundy);
+    border-color:var(--burgundy);
+    color:#FDF8F1;
+  }
+  @media (prefers-color-scheme: dark){ .faq-item[open] .faq-ico{background:var(--gold);border-color:var(--gold);color:#1C1917} }
+  .faq-a{
+    padding:0 16px 16px 48px;
+    font-size:15px;
+    line-height:1.74;
+    color:var(--ink-soft);
+    word-break:keep-all;
+  }
+  .faq-a p + p{margin-top:6px}
+  @media (max-width:400px){ .faq-a{padding-left:16px} }
+
+  /* ---------- ⑤ 질문 칩 → 상담 안내 모달 ---------- */
+  .btn-kakao{
+    background:#1E5B45;
+    color:#FFFFFF;
+    border-color:#1E5B45;
+  }
+  .btn-kakao:hover{background:#236B52;border-color:#236B52}
+  .ask-sheet{max-width:520px}
+  .ask-q-label{
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:.06em;
+    color:var(--gold-ink);
+  }
+  .ask-q{
+    margin-top:6px;
+    padding:13px 14px;
+    border-radius:12px;
+    background:var(--ivory);
+    border:1px solid var(--line);
+    font-size:16.5px;
+    font-weight:700;
+    letter-spacing:-.025em;
+    line-height:1.5;
+    color:var(--ink);
+    word-break:keep-all;
+    white-space:pre-line;
+  }
+  .ask-copy-row{display:flex;justify-content:flex-end;margin-top:8px}
+  .ask-copy{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    min-height:36px;
+    padding:0 12px;
+    border-radius:999px;
+    border:1px solid var(--line-strong);
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:12.5px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .ask-copy:hover{border-color:var(--burgundy);color:var(--burgundy)}
+  @media (prefers-color-scheme: dark){ .ask-copy:hover{border-color:var(--gold);color:var(--gold)} }
+  .ask-note{
+    margin-top:10px;
+    font-size:13.5px;
+    line-height:1.66;
+    color:var(--muted);
+    word-break:keep-all;
+  }
+  .ask-foot{gap:8px}
+  .ask-foot .btn{min-height:50px;font-size:15.5px;font-weight:700;letter-spacing:-.02em;padding-inline:12px}
+  @media (max-width:380px){ .ask-foot .btn{font-size:14.5px} }
+  /* ---------- ⑥ 매수ㆍ매도주문 뷰 (v2 r2) ---------- */
+  .order{
+    padding-block:clamp(34px,6vw,66px);
+    scroll-margin-top:calc(var(--topnav-h,55px) + 12px);
+  }
+  .order .ask-chips{margin:0}
+  .order .ask-chips + .ask-chips{margin-top:14px}
+  @media (min-width:720px){ .order .ask-chips + .ask-chips{margin-top:18px} }
+
+  /* 주문 종류 배지: 매수 = 버건디, 매도 = 골드 */
+  .order-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin:0 0 9px;
+    padding:5px 12px;
+    border-radius:999px;
+    font-family:var(--font-body);
+    font-size:11.5px;
+    font-weight:800;
+    letter-spacing:.06em;
+    line-height:1.25;
+    white-space:nowrap;
+  }
+  .order-tag-buy{background:var(--burgundy);color:#FDF8F1}
+  .order-tag-sell{background:#B4925A;color:#2A1A12}
+  @media (prefers-color-scheme: dark){
+    .order-tag-buy{background:var(--burgundy);color:#FDF8F1}
+    .order-tag-sell{background:#C9A76F;color:#1C1917}
+  }
+
+  /* 제목 바로 아래 첫 안내 줄 — 의뢰인 기재 사항 (또렷하게) */
+  .ask-chips-req{
+    margin-top:9px;
+    padding:10px 12px;
+    border-radius:11px;
+    background:color-mix(in srgb, var(--burgundy) 7%, var(--paper));
+    border:1px solid color-mix(in srgb, var(--burgundy) 24%, transparent);
+    font-size:15px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    line-height:1.58;
+    color:var(--ink);
+    word-break:keep-all;
+  }
+  .ask-chips-sell .ask-chips-req{
+    background:color-mix(in srgb, var(--gold) 14%, var(--paper));
+    border-color:color-mix(in srgb, var(--gold) 42%, transparent);
+  }
+  @media (prefers-color-scheme: dark){
+    .ask-chips-req{
+      background:color-mix(in srgb, var(--gold) 10%, var(--paper));
+      border-color:color-mix(in srgb, var(--gold) 38%, transparent);
+    }
+  }
+  /* 매도 주문 카드: 매수 카드와 짝을 이루되 결이 다르게 보이도록 살짝 버건디 기운 배경 */
+  .ask-chips-sell{
+    background:linear-gradient(135deg, color-mix(in srgb, var(--burgundy) 7%, var(--paper)) 0%, var(--paper) 58%);
+    border-color:color-mix(in srgb, var(--burgundy) 24%, var(--line));
+  }
+  @media (prefers-color-scheme: dark){
+    .ask-chips-sell{
+      background:linear-gradient(135deg, color-mix(in srgb, var(--burgundy) 26%, var(--paper)) 0%, var(--paper) 62%);
+      border-color:color-mix(in srgb, var(--gold) 32%, var(--line));
+    }
+  }
 </style>
 </head>
 <body>
@@ -2588,6 +3048,7 @@
     <span class="topnav-brand">리얼부동산</span>
     <ul class="topnav-links">
       <li><a href="#morning-briefs" data-target="#morning-briefs">브리핑</a></li>
+      <li><a href="#order" data-target="#order">매수ㆍ매도주문</a></li>
       <li><a href="#listings" data-target="#listings">매물 안내</a></li>
       <li><a href="#greeting" data-target="#greeting">인사말</a></li>
       <li><a href="#process" data-target="#process">프로세스</a></li>
@@ -2698,6 +3159,74 @@
           </button>
         </li>
       </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== v2 r2: 매수ㆍ매도주문 뷰 — 매수 주문 · 매도 주문 ===== -->
+<section class="order view-sec" id="order">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Order · 주문 접수</p>
+      <h2>매수·매도 주문</h2>
+      <p class="sec-note">찾으시는 부동산, 매각하실 부동산을 아래에서 골라 주시면 문자·카톡 채널로 바로 상담을 시작합니다.</p>
+    </div>
+
+    <!-- 매수 주문 -->
+    <div class="ask-chips ask-chips-buy" aria-labelledby="buyOrderTitle">
+      <p class="order-tag order-tag-buy">BUY ORDER · 매수 주문</p>
+      <h3 class="ask-chips-k" id="buyOrderTitle">어떤 부동산을 찾고 계세요?</h3>
+      <p class="ask-chips-req">의뢰인 성명, 전화번호, 의뢰 내용을 기재하여 주십시오.</p>
+      <p class="ask-chips-note">예산·희망 권역·목적 중 아시는 것만 알려 주셔도, 조건에 맞는 공개·비공개 매물을 추려 드립니다.</p>
+      <div class="ask-chip-list" role="group" aria-label="매수 주문 예시">
+        <button class="ask-chip" type="button" data-open="askModal" data-template="buy" data-question="강남·서초 100억~5,000억 빌딩 매수 문의">
+          <span class="ask-chip-ico" aria-hidden="true">Q</span>
+          <span class="ask-chip-t">강남·서초 100억~5,000억 빌딩 매수 문의</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="ask-chip" type="button" data-open="askModal" data-template="buy" data-question="예산·수익률 맞춤 비공개 매물 요청">
+          <span class="ask-chip-ico" aria-hidden="true">Q</span>
+          <span class="ask-chip-t">예산·수익률 맞춤 비공개 매물 요청</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="ask-chip" type="button" data-open="askModal" data-template="buy" data-question="매입 자금 · 대출 가능액 사전 자문">
+          <span class="ask-chip-ico" aria-hidden="true">Q</span>
+          <span class="ask-chip-t">매입 자금 · 대출 가능액 사전 자문</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="ask-chip" type="button" data-open="askModal" data-template="buy" data-question="우량 꼬마빌딩 · 상가 투자 추천">
+          <span class="ask-chip-ico" aria-hidden="true">Q</span>
+          <span class="ask-chip-t">우량 꼬마빌딩 · 상가 투자 추천</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+      </div>
+      <p class="ask-chips-hint">질문을 누르면 문자·카톡 채널로 바로 상담하실 수 있습니다.</p>
+    </div>
+
+    <!-- 매도 주문 -->
+    <div class="ask-chips ask-chips-sell" aria-labelledby="sellOrderTitle">
+      <p class="order-tag order-tag-sell">SELL ORDER · 매도 주문</p>
+      <h3 class="ask-chips-k" id="sellOrderTitle">어떤 부동산을 매각 의뢰하고 싶으세요?</h3>
+      <p class="ask-chips-req">의뢰인 성명:, 전화번호:, 의뢰 물건 종류:, 희망가격 등을 기재하여 주십시오.</p>
+      <p class="ask-chips-note">보유하신 빌딩·상가·토지의 매각 의뢰부터 비공개 매각 상담, 적정 매매가 진단까지 박병수 대표가 직접 확인해 드립니다.</p>
+      <div class="ask-chip-list" role="group" aria-label="매도 주문 예시">
+        <button class="ask-chip" type="button" data-open="askModal" data-template="sell" data-question="보유 빌딩·상가 매각 의뢰">
+          <span class="ask-chip-ico" aria-hidden="true">S</span>
+          <span class="ask-chip-t">보유 빌딩·상가 매각 의뢰</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="ask-chip" type="button" data-open="askModal" data-template="sell" data-question="비공개(오프마켓) 매각 상담">
+          <span class="ask-chip-ico" aria-hidden="true">S</span>
+          <span class="ask-chip-t">비공개(오프마켓) 매각 상담</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="ask-chip" type="button" data-open="askModal" data-template="sell" data-question="보유 부동산 적정 매매가 진단">
+          <span class="ask-chip-ico" aria-hidden="true">S</span>
+          <span class="ask-chip-t">보유 부동산 적정 매매가 진단</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+      </div>
+      <p class="ask-chips-hint">질문을 누르면 문자·카톡 채널로 바로 상담하실 수 있습니다.</p>
     </div>
   </div>
 </section>
@@ -3247,6 +3776,85 @@
         </ol>
       </article>
     </div>
+
+    <!-- v2: 계약 이후 원스톱 지원 4칸 (제휴: 법무 · 세무 · 건물종합관리) -->
+    <div class="onestop" id="onestop" aria-labelledby="onestopTitle">
+      <p class="eyebrow">After Service · 계약 이후</p>
+      <h3 class="os-title" id="onestopTitle">계약 이후 원스톱 지원</h3>
+      <p class="os-partner">제휴: 법무 · 세무 · 건물종합관리</p>
+      <p class="os-note">매수 상담에서 끝나지 않습니다. 계약서 검토부터 입주·임대 운영까지, 각 분야 제휴 전문가와 박병수 대표가 함께 이어서 챙깁니다.</p>
+      <ul class="os-grid">
+        <li class="os-card">
+          <span class="os-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3.5 9.5 12 4.5l8.5 5M5 9.5v9M9.7 9.5v9M14.3 9.5v9M19 9.5v9M3 19.5h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="os-k">01 · 금융</span>
+          <h4>금융 · 대출 자문</h4>
+          <p>매입 자금 구조·대출 한도·리파이낸싱을 32년 은행 근무 경력·(전)IBK기업은행 강남역지점장이 직접 자문합니다.</p>
+        </li>
+        <li class="os-card">
+          <span class="os-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M8 20h8M5 8.5h14M7 8.5 4.5 15h5L7 8.5ZM17 8.5 14.5 15h5L17 8.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="os-k">02 · 법무</span>
+          <h4>제휴 · 법무</h4>
+          <p>계약서 독소조항, 권리관계, 등기·명도 절차를 제휴 법무 전문가와 서명 전 꼼꼼히 확인합니다.</p>
+        </li>
+        <li class="os-card">
+          <span class="os-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 3.5h9l3.5 3.5v13.5H6V3.5ZM9 9h6M9 12.5h6M9 16h3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="os-k">03 · 세무</span>
+          <h4>제휴 · 세무</h4>
+          <p>취득·보유 절세 전략과 법인 매입 검토를 제휴 세무 전문가와 함께 설계합니다. 매도 시 양도세도 함께 살핍니다.</p>
+        </li>
+        <li class="os-card">
+          <span class="os-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 20V8l7-4 7 4v12M5 20h14M9.5 20v-5h5v5M9.5 10.5h1.5M13 10.5h1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="os-k">04 · 건물관리</span>
+          <h4>제휴 · 건물종합관리</h4>
+          <p>입주·공실 관리, 임대차 운영, 시설·유지보수까지 계약 이후에도 이어서 관리합니다.</p>
+        </li>
+      </ul>
+      <p class="os-fine">※ 법무·세무·건물종합관리는 제휴 전문가가 함께하며, 개별 사안의 최종 판단은 해당 전문가의 검토에 따릅니다.</p>
+    </div>
+
+    <!-- v2: 자주 묻는 질문 (FAQ) 아코디언 — 매수자 관점 우선 -->
+    <div class="faq" id="faq" aria-labelledby="faqTitle">
+      <p class="eyebrow">FAQ · 자주 묻는 질문</p>
+      <h3 class="faq-title" id="faqTitle">매수 전에 자주 묻는 질문</h3>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q">비공개 매물은 어떻게 받아볼 수 있나요?</span>
+            <span class="faq-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </summary>
+          <div class="faq-a">
+            <p>빌딩·오피스 매물의 상당수는 임차인 보호와 거래 보안을 위해 매도인 요청으로 공개하지 않고 비공개(오프마켓)로만 진행합니다. 희망 권역·예산·수익률 조건을 전화·카톡 채널·문자로 알려 주시면 매수 의뢰로 접수해, 조건에 맞는 비공개 물건만 추려 미팅에서 직접 브리핑해 드립니다.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q">매입 시 대출 한도·금리 검토도 미리 가능한가요?</span>
+            <span class="faq-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </summary>
+          <div class="faq-a">
+            <p>네. 매입 전에 자기자본과 대출 규모, 상환 계획을 먼저 잡아 드립니다. 32년 은행 근무 경력·(전)IBK기업은행 강남역지점장의 기준으로 LTV·금리·상환 방식을 비교해 대출 가능액과 조달 일정을 미리 가늠하고, 금리 상승기 리파이낸싱까지 함께 자문합니다. 최종 대출 조건은 금융기관의 심사 결과에 따릅니다.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q">직거래와 중개거래는 어떤 점이 다른가요?</span>
+            <span class="faq-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </summary>
+          <div class="faq-a">
+            <p>직거래는 중개보수를 아끼는 대신 권리관계·시세·계약 조건을 매수자가 직접 확인해야 하고, 계약 이후 문제가 생겨도 도와줄 사람이 없습니다. 중개거래는 계약 전 등기·권리분석과 가격 검증, 자금·대출 계획, 계약서 검토, 잔금·명도·임대차 승계까지 전문가 한 사람이 끝까지 책임져 계약 안전성을 높입니다. 중개보수는 거래가 성사될 때 약정한 요율대로 정산합니다.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q">계약 이후 법무·세무·건물관리까지 연결되나요?</span>
+            <span class="faq-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </summary>
+          <div class="faq-a">
+            <p>네. 계약 이후에는 제휴: 법무 · 세무 · 건물종합관리 전문가와 함께 등기·명도, 취득·보유 절세와 법인 매입 검토, 입주·공실·임대차 운영과 시설 관리를 이어서 챙깁니다. 금융·대출 자문은 박병수 대표가 직접 맡습니다.</p>
+          </div>
+        </details>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -3310,14 +3918,23 @@
   </div>
 </footer>
 
-<div class="callbar">
-  <a class="btn btn-gold" href="tel:02-535-3473">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 3.5h2.2l1.6 3.9-2 1.3a12.4 12.4 0 0 0 5 5l1.3-2 3.9 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4A16.6 16.6 0 0 1 4.1 6.1 2.4 2.4 0 0 1 6.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-    전화 상담
-  </a>
-  <a class="btn btn-outline" href="https://blog.naver.com/vipbs" target="_blank" rel="noopener noreferrer">블로그</a>
-  <a class="btn btn-outline" href="https://www.youtube.com/channel/UCU8LrWr1brSezuXrAc7Z1rw" target="_blank" rel="noopener noreferrer">유튜브</a>
-</div>
+<!-- ===== 하단 고정 상담 바 (v2) : 전화 · 카톡 채널 · 문자 ===== -->
+<nav class="callbar" aria-label="빠른 상담 — 전화, 카톡 채널, 문자">
+  <div class="callbar-inner">
+    <a class="cb-btn cb-call" href="tel:02-535-3473" aria-label="전화 상담 02-535-3473">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 3.5h2.2l1.6 3.9-2 1.3a12.4 12.4 0 0 0 5 5l1.3-2 3.9 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4A16.6 16.6 0 0 1 4.1 6.1 2.4 2.4 0 0 1 6.5 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>전화</span>
+    </a>
+    <a class="cb-btn cb-kakao" href="https://pf.kakao.com/_qPCkX" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 채널 상담 (새 창)">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4C6.9 4 3 7.1 3 10.9c0 2.4 1.5 4.6 3.8 5.9-.2.9-.7 2.4-.8 2.8-.1.5.2.5.5.4.2-.1 2.4-1.7 3.4-2.3.7.1 1.4.2 2.1.2 5.1 0 9-3.1 9-6.9S17.1 4 12 4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+      <span>카톡 채널</span>
+    </a>
+    <a class="cb-btn cb-sms" href="sms:010-9115-3476" aria-label="문자 상담 010-9115-3476">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.2A2.7 2.7 0 0 1 6.7 4.5h10.6A2.7 2.7 0 0 1 20 7.2v6.1a2.7 2.7 0 0 1-2.7 2.7H10l-4 3.4v-3.5A2.7 2.7 0 0 1 4 13.3V7.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 8.6h7.6M8.2 11.4h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>문자</span>
+    </a>
+  </div>
+</nav>
 
 <!-- ===== 상세 보기 ===== -->
 <div class="modal" id="detail" hidden>
@@ -3715,6 +4332,43 @@
     <div class="shorts-stage">
       <video id="shortsVideo" class="shorts-video" controls playsinline webkit-playsinline autoplay preload="metadata" aria-label="리얼부동산 45초 소개 쇼츠 영상"></video>
       <p class="shorts-fallback" data-shorts-fallback hidden>지금 화면에서는 영상 파일을 불러오지 못했습니다.<br>공식 홈페이지 <a href="https://realbudongsan.github.io/" target="_blank" rel="noopener noreferrer">realbudongsan.github.io</a> 에서 바로 보실 수 있습니다.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== v2: 질문 예시 칩 → 상담 안내 모달 (문자·카톡 채널 연결 · 의뢰인 기재 양식 포함) ===== -->
+<div class="modal" id="askModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet ask-sheet" role="dialog" aria-modal="true" aria-labelledby="askTitle" tabindex="-1">
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow">Quick Ask · 질문으로 상담 시작</p>
+        <h2 id="askTitle">선택하신 질문으로 상담을 시작합니다</h2>
+      </div>
+      <button class="sheet-close" type="button" data-close aria-label="상담 안내 닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <p class="ask-q-label">보내실 내용</p>
+      <p class="ask-q" id="askQuestion"></p>
+      <div class="ask-copy-row">
+        <button class="ask-copy" type="button" id="askCopy">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span id="askCopyLabel">질문 복사</span>
+        </button>
+      </div>
+      <p class="ask-note">질문 아래 양식에 의뢰인 성명·전화번호·의뢰 내용을 채워 보내 주시면 박병수 대표가 직접 확인해 드립니다. 질문과 양식은 문자에 미리 채워져 있습니다.</p>
+    </div>
+    <div class="sheet-foot ask-foot">
+      <a class="btn btn-kakao" id="askKakao" href="https://pf.kakao.com/_qPCkX" target="_blank" rel="noopener noreferrer">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4C6.9 4 3 7.1 3 10.9c0 2.4 1.5 4.6 3.8 5.9-.2.9-.7 2.4-.8 2.8-.1.5.2.5.5.4.2-.1 2.4-1.7 3.4-2.3.7.1 1.4.2 2.1.2 5.1 0 9-3.1 9-6.9S17.1 4 12 4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+        <span>카톡 채널 상담</span>
+      </a>
+      <a class="btn btn-gold" id="askSms" href="sms:010-9115-3476">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.2A2.7 2.7 0 0 1 6.7 4.5h10.6A2.7 2.7 0 0 1 20 7.2v6.1a2.7 2.7 0 0 1-2.7 2.7H10l-4 3.4v-3.5A2.7 2.7 0 0 1 4 13.3V7.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 8.6h7.6M8.2 11.4h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>문자 보내기</span>
+      </a>
     </div>
   </div>
 </div>
@@ -5116,13 +5770,13 @@
 })();
 </script>
 <script>
-/* 상단 메뉴 뷰 전환: 브리핑·매물 안내·인사말·프로세스 네 섹션 중 지금 고른 하나만 보여 주고,
-   나머지 셋은 hidden으로 숨긴다. 오시는 길(#visit)과 푸터는 어느 화면에서나 아래에 그대로 붙어 있다.
+/* 상단 메뉴 뷰 전환: 브리핑·매수ㆍ매도주문·매물 안내·인사말·프로세스 다섯 섹션 중 지금 고른 하나만 보여 주고,
+   나머지는 hidden으로 숨긴다. 오시는 길(#visit)과 푸터는 어느 화면에서나 아래에 그대로 붙어 있다.
    상단 메뉴·본문 내부 링크(건너뛰기, 업무 프로세스 보기 등)는 모두 즉시 그 뷰로 전환한다. */
 (function () {
   "use strict";
   var root = document.documentElement;
-  var VIEW_IDS = ['morning-briefs', 'listings', 'greeting', 'process'];
+  var VIEW_IDS = ['morning-briefs', 'order', 'listings', 'greeting', 'process'];
   var DEFAULT_VIEW = 'morning-briefs';
   var views = {};
   VIEW_IDS.forEach(function (id) { views[id] = document.getElementById(id); });
@@ -6763,5 +7417,88 @@
 })();
 </script>
 <!-- ==ADMIN_BLOCK_END== -->
+<script>
+/* v2: 질문 예시 칩 → 상담 안내 모달(질문 + 의뢰인 기재 양식을 문자 본문에 미리 채움·카톡 채널 연결·복사)
+   매수 칩은 의뢰인 성명/전화번호/의뢰 내용, 매도 칩은 의뢰 물건 종류/희망가격/기타 내용 양식을 붙인다.
+   FAQ 아코디언은 한 번에 하나만 열린다. */
+(function () {
+  "use strict";
+  var SMS_NUMBER = "010-9115-3476";
+  var KAKAO_URL = "https://pf.kakao.com/_qPCkX";
+  /* 질문 아래에 바로 이어 적을 의뢰인 기재 양식 (매수 / 매도) */
+  var BUY_FORM = "의뢰인 성명:\n전화번호:\n의뢰 내용:";
+  var SELL_FORM = "의뢰인 성명:\n전화번호:\n의뢰 물건 종류:\n희망가격:\n기타 내용:";
+  var qEl = document.getElementById("askQuestion");
+  var smsEl = document.getElementById("askSms");
+  var kakaoEl = document.getElementById("askKakao");
+  var copyBtn = document.getElementById("askCopy");
+  var copyLabel = document.getElementById("askCopyLabel");
+  var copyTimer = null;
+  var currentText = "";
+
+  function setCopyLabel(t) { if (copyLabel) copyLabel.textContent = t; }
+
+  function composeOrderText(question, kind) {
+    return question + "\n\n" + (kind === "sell" ? SELL_FORM : BUY_FORM);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".ask-chip"), function (btn) {
+    btn.addEventListener("click", function () {
+      var question = btn.getAttribute("data-question") || "";
+      if (!question) return;
+      currentText = composeOrderText(question, btn.getAttribute("data-template") || "buy");
+      if (qEl) qEl.textContent = currentText;
+      if (smsEl) smsEl.setAttribute("href", "sms:" + SMS_NUMBER + "?body=" + encodeURIComponent(currentText));
+      if (kakaoEl) kakaoEl.setAttribute("href", KAKAO_URL);
+      setCopyLabel("질문 복사");
+    });
+  });
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.left = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var text = currentText || (qEl ? qEl.textContent : "");
+      if (!text) return;
+      var done = function (ok) {
+        setCopyLabel(ok ? "복사했습니다 ✓" : "복사가 되지 않았습니다");
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { setCopyLabel("질문 복사"); }, 2400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
+      } else {
+        done(legacyCopy(text));
+      }
+    });
+  }
+
+  /* FAQ 아코디언: 하나를 열면 다른 항목은 닫는다. */
+  var faqItems = Array.prototype.slice.call(document.querySelectorAll(".faq-list details"));
+  faqItems.forEach(function (d) {
+    d.addEventListener("toggle", function () {
+      if (!d.open) return;
+      faqItems.forEach(function (o) { if (o !== d && o.open) o.open = false; });
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
