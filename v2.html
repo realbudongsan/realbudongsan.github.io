@@ -36,10 +36,10 @@
 }
 </script>
 <script>
-/* 상단 메뉴 4개 섹션(브리핑·매물 안내·인사말·프로세스)은 한 번에 하나만 보여 준다.
+/* 상단 메뉴 5개 섹션(브리핑·매수ㆍ매도주문·매물 안내·인사말·프로세스)은 한 번에 하나만 보여 준다.
    첫 화면이 다른 섹션으로 깜빡이지 않도록 문서를 그리기 전에 지금 보여 줄 뷰를 정해 둔다. */
 (function () {
-  var ids = ['morning-briefs', 'listings', 'greeting', 'process'];
+  var ids = ['morning-briefs', 'order', 'listings', 'greeting', 'process'];
   var h = (location.hash || '').slice(1);
   try { h = decodeURIComponent(h); } catch (e) {}
   document.documentElement.classList.add('js-views');
@@ -102,9 +102,10 @@
 
   *,*::before,*::after{box-sizing:border-box}
   [hidden]{display:none !important}
-  /* 뷰 전환: 상단 메뉴의 네 섹션은 한 번에 하나만 화면에 표시한다. 오시는 길(#visit)·푸터는 공통. */
+  /* 뷰 전환: 상단 메뉴의 다섯 섹션은 한 번에 하나만 화면에 표시한다. 오시는 길(#visit)·푸터는 공통. */
   html.js-views .view-sec{display:none}
   html.js-views[data-view="morning-briefs"] #morning-briefs,
+  html.js-views[data-view="order"] #order,
   html.js-views[data-view="listings"] #listings,
   html.js-views[data-view="greeting"] #greeting,
   html.js-views[data-view="process"] #process{display:block}
@@ -455,20 +456,24 @@
     border:1px solid color-mix(in srgb, var(--burgundy) 28%, transparent);
     border-radius:999px;
   }
-  @media (min-width:760px){ .topnav-call{display:inline-flex} }
-  @media (max-width:559px){
+  @media (min-width:900px){ .topnav-call{display:inline-flex} }
+  /* v2 r2: 6개 탭(브리핑·매수ㆍ매도주문·매물 안내·인사말·프로세스·오시는 길)이 좁은 화면에서도
+     잘리거나 겹치지 않도록 720px 미만은 3열 × 2줄 칩 배치로, 그 이상은 한 줄로 보여 준다. */
+  @media (max-width:719px){
     .topnav-brand{display:none}
-    .topnav-links{width:100%;justify-content:space-between;gap:4px}
-    .topnav-links a{min-height:36px;padding:6px 8px;font-size:12.5px;letter-spacing:-.02em}
+    .topnav-inner{gap:0}
+    .topnav-links{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow-x:visible}
+    .topnav-links li{display:flex;min-width:0}
+    .topnav-links a{flex:1 1 auto;width:100%;min-width:0;min-height:36px;padding:6px 4px;font-size:13px;letter-spacing:-.03em}
   }
   @media (max-width:420px){
     .topnav-inner{padding-block:6px}
     .topnav-links{gap:3px}
-    .topnav-links a{min-height:34px;padding:6px 5px;font-size:12px;letter-spacing:-.03em;border-radius:9px}
+    .topnav-links a{min-height:34px;padding:6px 4px;font-size:12px;letter-spacing:-.03em;border-radius:9px}
   }
   @media (max-width:359px){
     .topnav-links{gap:2px}
-    .topnav-links a{padding:6px 4px;font-size:11.5px}
+    .topnav-links a{padding:6px 3px;font-size:11.5px}
   }
 
   /* ---------- 45초 소개 쇼츠 ---------- */
@@ -2911,6 +2916,7 @@
     line-height:1.5;
     color:var(--ink);
     word-break:keep-all;
+    white-space:pre-line;
   }
   .ask-copy-row{display:flex;justify-content:flex-end;margin-top:8px}
   .ask-copy{
@@ -2939,6 +2945,72 @@
   .ask-foot{gap:8px}
   .ask-foot .btn{min-height:50px;font-size:15.5px;font-weight:700;letter-spacing:-.02em;padding-inline:12px}
   @media (max-width:380px){ .ask-foot .btn{font-size:14.5px} }
+  /* ---------- ⑥ 매수ㆍ매도주문 뷰 (v2 r2) ---------- */
+  .order{
+    padding-block:clamp(34px,6vw,66px);
+    scroll-margin-top:calc(var(--topnav-h,55px) + 12px);
+  }
+  .order .ask-chips{margin:0}
+  .order .ask-chips + .ask-chips{margin-top:14px}
+  @media (min-width:720px){ .order .ask-chips + .ask-chips{margin-top:18px} }
+
+  /* 주문 종류 배지: 매수 = 버건디, 매도 = 골드 */
+  .order-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin:0 0 9px;
+    padding:5px 12px;
+    border-radius:999px;
+    font-family:var(--font-body);
+    font-size:11.5px;
+    font-weight:800;
+    letter-spacing:.06em;
+    line-height:1.25;
+    white-space:nowrap;
+  }
+  .order-tag-buy{background:var(--burgundy);color:#FDF8F1}
+  .order-tag-sell{background:#B4925A;color:#2A1A12}
+  @media (prefers-color-scheme: dark){
+    .order-tag-buy{background:var(--burgundy);color:#FDF8F1}
+    .order-tag-sell{background:#C9A76F;color:#1C1917}
+  }
+
+  /* 제목 바로 아래 첫 안내 줄 — 의뢰인 기재 사항 (또렷하게) */
+  .ask-chips-req{
+    margin-top:9px;
+    padding:10px 12px;
+    border-radius:11px;
+    background:color-mix(in srgb, var(--burgundy) 7%, var(--paper));
+    border:1px solid color-mix(in srgb, var(--burgundy) 24%, transparent);
+    font-size:15px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    line-height:1.58;
+    color:var(--ink);
+    word-break:keep-all;
+  }
+  .ask-chips-sell .ask-chips-req{
+    background:color-mix(in srgb, var(--gold) 14%, var(--paper));
+    border-color:color-mix(in srgb, var(--gold) 42%, transparent);
+  }
+  @media (prefers-color-scheme: dark){
+    .ask-chips-req{
+      background:color-mix(in srgb, var(--gold) 10%, var(--paper));
+      border-color:color-mix(in srgb, var(--gold) 38%, transparent);
+    }
+  }
+  /* 매도 주문 카드: 매수 카드와 짝을 이루되 결이 다르게 보이도록 살짝 버건디 기운 배경 */
+  .ask-chips-sell{
+    background:linear-gradient(135deg, color-mix(in srgb, var(--burgundy) 7%, var(--paper)) 0%, var(--paper) 58%);
+    border-color:color-mix(in srgb, var(--burgundy) 24%, var(--line));
+  }
+  @media (prefers-color-scheme: dark){
+    .ask-chips-sell{
+      background:linear-gradient(135deg, color-mix(in srgb, var(--burgundy) 26%, var(--paper)) 0%, var(--paper) 62%);
+      border-color:color-mix(in srgb, var(--gold) 32%, var(--line));
+    }
+  }
 </style>
 </head>
 <body>
@@ -2978,6 +3050,7 @@
     <span class="topnav-brand">리얼부동산</span>
     <ul class="topnav-links">
       <li><a href="#morning-briefs" data-target="#morning-briefs">브리핑</a></li>
+      <li><a href="#order" data-target="#order">매수ㆍ매도주문</a></li>
       <li><a href="#listings" data-target="#listings">매물 안내</a></li>
       <li><a href="#greeting" data-target="#greeting">인사말</a></li>
       <li><a href="#process" data-target="#process">프로세스</a></li>
@@ -3088,6 +3161,74 @@
           </button>
         </li>
       </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== v2 r2: 매수ㆍ매도주문 뷰 — 매수 주문 · 매도 주문 ===== -->
+<section class="order view-sec" id="order">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Order · 주문 접수</p>
+      <h2>매수·매도 주문</h2>
+      <p class="sec-note">찾으시는 부동산, 매각하실 부동산을 아래에서 골라 주시면 문자·카톡 채널로 바로 상담을 시작합니다.</p>
+    </div>
+
+    <!-- 매수 주문 -->
+    <div class="ask-chips ask-chips-buy" aria-labelledby="buyOrderTitle">
+      <p class="order-tag order-tag-buy">BUY ORDER · 매수 주문</p>
+      <h3 class="ask-chips-k" id="buyOrderTitle">어떤 부동산을 찾고 계세요?</h3>
+      <p class="ask-chips-req">의뢰인 성명, 전화번호, 의뢰 내용을 기재하여 주십시오.</p>
+      <p class="ask-chips-note">예산·희망 권역·목적 중 아시는 것만 알려 주셔도, 조건에 맞는 공개·비공개 매물을 추려 드립니다.</p>
+      <div class="ask-chip-list" role="group" aria-label="매수 주문 예시">
+        <button class="ask-chip" type="button" data-open="askModal" data-template="buy" data-question="강남·서초 100억~5,000억 빌딩 매수 문의">
+          <span class="ask-chip-ico" aria-hidden="true">Q</span>
+          <span class="ask-chip-t">강남·서초 100억~5,000억 빌딩 매수 문의</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="ask-chip" type="button" data-open="askModal" data-template="buy" data-question="예산·수익률 맞춤 비공개 매물 요청">
+          <span class="ask-chip-ico" aria-hidden="true">Q</span>
+          <span class="ask-chip-t">예산·수익률 맞춤 비공개 매물 요청</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="ask-chip" type="button" data-open="askModal" data-template="buy" data-question="매입 자금 · 대출 가능액 사전 자문">
+          <span class="ask-chip-ico" aria-hidden="true">Q</span>
+          <span class="ask-chip-t">매입 자금 · 대출 가능액 사전 자문</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="ask-chip" type="button" data-open="askModal" data-template="buy" data-question="우량 꼬마빌딩 · 상가 투자 추천">
+          <span class="ask-chip-ico" aria-hidden="true">Q</span>
+          <span class="ask-chip-t">우량 꼬마빌딩 · 상가 투자 추천</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+      </div>
+      <p class="ask-chips-hint">질문을 누르면 문자·카톡 채널로 바로 상담하실 수 있습니다.</p>
+    </div>
+
+    <!-- 매도 주문 -->
+    <div class="ask-chips ask-chips-sell" aria-labelledby="sellOrderTitle">
+      <p class="order-tag order-tag-sell">SELL ORDER · 매도 주문</p>
+      <h3 class="ask-chips-k" id="sellOrderTitle">어떤 부동산을 매각 의뢰하고 싶으세요?</h3>
+      <p class="ask-chips-req">의뢰인 성명:, 전화번호:, 의뢰 물건 종류:, 희망가격 등을 기재하여 주십시오.</p>
+      <p class="ask-chips-note">보유하신 빌딩·상가·토지의 매각 의뢰부터 비공개 매각 상담, 적정 매매가 진단까지 박병수 대표가 직접 확인해 드립니다.</p>
+      <div class="ask-chip-list" role="group" aria-label="매도 주문 예시">
+        <button class="ask-chip" type="button" data-open="askModal" data-template="sell" data-question="보유 빌딩·상가 매각 의뢰">
+          <span class="ask-chip-ico" aria-hidden="true">S</span>
+          <span class="ask-chip-t">보유 빌딩·상가 매각 의뢰</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="ask-chip" type="button" data-open="askModal" data-template="sell" data-question="비공개(오프마켓) 매각 상담">
+          <span class="ask-chip-ico" aria-hidden="true">S</span>
+          <span class="ask-chip-t">비공개(오프마켓) 매각 상담</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="ask-chip" type="button" data-open="askModal" data-template="sell" data-question="보유 부동산 적정 매매가 진단">
+          <span class="ask-chip-ico" aria-hidden="true">S</span>
+          <span class="ask-chip-t">보유 부동산 적정 매매가 진단</span>
+          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+      </div>
+      <p class="ask-chips-hint">질문을 누르면 문자·카톡 채널로 바로 상담하실 수 있습니다.</p>
     </div>
   </div>
 </section>
@@ -3560,36 +3701,6 @@
       <p class="eyebrow">Process · 업무 프로세스</p>
       <h2>매수·매도 ONE-STOP</h2>
       <p class="sec-note">파는 쪽과 사는 쪽, 두 방향 모두 같은 기준으로 진행합니다. 단계마다 확인하고, 다음 단계로 넘어가기 전에 숫자를 맞춥니다.</p>
-    </div>
-
-    <!-- v2: 고객 질문 예시 칩 (매수·투자 문의 중심) — 누르면 상담 안내 모달 -->
-    <div class="ask-chips" aria-labelledby="askChipsTitle">
-      <p class="eyebrow ask-chips-eyebrow">Quick Ask · 매수 문의</p>
-      <h3 class="ask-chips-k" id="askChipsTitle">어떤 매물을 찾고 계세요?</h3>
-      <p class="ask-chips-note">예산·희망 권역·목적 중 아시는 것만 알려 주셔도, 조건에 맞는 공개·비공개 매물을 추려 드립니다.</p>
-      <div class="ask-chip-list" role="group" aria-label="고객 질문 예시">
-        <button class="ask-chip" type="button" data-open="askModal" data-question="강남·서초 100억~300억 빌딩 매수 문의">
-          <span class="ask-chip-ico" aria-hidden="true">Q</span>
-          <span class="ask-chip-t">강남·서초 100억~300억 빌딩 매수 문의</span>
-          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </button>
-        <button class="ask-chip" type="button" data-open="askModal" data-question="예산·수익률 맞춤 비공개 매물 요청">
-          <span class="ask-chip-ico" aria-hidden="true">Q</span>
-          <span class="ask-chip-t">예산·수익률 맞춤 비공개 매물 요청</span>
-          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </button>
-        <button class="ask-chip" type="button" data-open="askModal" data-question="매입 자금 · 대출 가능액 사전 자문">
-          <span class="ask-chip-ico" aria-hidden="true">Q</span>
-          <span class="ask-chip-t">매입 자금 · 대출 가능액 사전 자문</span>
-          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </button>
-        <button class="ask-chip" type="button" data-open="askModal" data-question="우량 꼬마빌딩 · 상가 투자 추천">
-          <span class="ask-chip-ico" aria-hidden="true">Q</span>
-          <span class="ask-chip-t">우량 꼬마빌딩 · 상가 투자 추천</span>
-          <span class="ask-chip-arr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </button>
-      </div>
-      <p class="ask-chips-hint">질문을 누르면 문자·카톡 채널로 바로 상담하실 수 있습니다.</p>
     </div>
 
     <div class="proc-grid">
@@ -4227,7 +4338,7 @@
   </div>
 </div>
 
-<!-- ===== v2: 질문 예시 칩 → 상담 안내 모달 (문자·카톡 채널 연결) ===== -->
+<!-- ===== v2: 질문 예시 칩 → 상담 안내 모달 (문자·카톡 채널 연결 · 의뢰인 기재 양식 포함) ===== -->
 <div class="modal" id="askModal" hidden>
   <div class="modal-backdrop" data-close></div>
   <div class="sheet ask-sheet" role="dialog" aria-modal="true" aria-labelledby="askTitle" tabindex="-1">
@@ -4241,7 +4352,7 @@
       </button>
     </div>
     <div class="sheet-body">
-      <p class="ask-q-label">보내실 질문</p>
+      <p class="ask-q-label">보내실 내용</p>
       <p class="ask-q" id="askQuestion"></p>
       <div class="ask-copy-row">
         <button class="ask-copy" type="button" id="askCopy">
@@ -4249,7 +4360,7 @@
           <span id="askCopyLabel">질문 복사</span>
         </button>
       </div>
-      <p class="ask-note">질문 내용은 문자에 미리 채워져 있습니다. 편하신 방법으로 보내 주시면 박병수 대표가 직접 확인해 드립니다.</p>
+      <p class="ask-note">질문 아래 양식에 의뢰인 성명·전화번호·의뢰 내용을 채워 보내 주시면 박병수 대표가 직접 확인해 드립니다. 질문과 양식은 문자에 미리 채워져 있습니다.</p>
     </div>
     <div class="sheet-foot ask-foot">
       <a class="btn btn-kakao" id="askKakao" href="https://pf.kakao.com/_qPCkX" target="_blank" rel="noopener noreferrer">
@@ -5661,13 +5772,13 @@
 })();
 </script>
 <script>
-/* 상단 메뉴 뷰 전환: 브리핑·매물 안내·인사말·프로세스 네 섹션 중 지금 고른 하나만 보여 주고,
-   나머지 셋은 hidden으로 숨긴다. 오시는 길(#visit)과 푸터는 어느 화면에서나 아래에 그대로 붙어 있다.
+/* 상단 메뉴 뷰 전환: 브리핑·매수ㆍ매도주문·매물 안내·인사말·프로세스 다섯 섹션 중 지금 고른 하나만 보여 주고,
+   나머지는 hidden으로 숨긴다. 오시는 길(#visit)과 푸터는 어느 화면에서나 아래에 그대로 붙어 있다.
    상단 메뉴·본문 내부 링크(건너뛰기, 업무 프로세스 보기 등)는 모두 즉시 그 뷰로 전환한다. */
 (function () {
   "use strict";
   var root = document.documentElement;
-  var VIEW_IDS = ['morning-briefs', 'listings', 'greeting', 'process'];
+  var VIEW_IDS = ['morning-briefs', 'order', 'listings', 'greeting', 'process'];
   var DEFAULT_VIEW = 'morning-briefs';
   var views = {};
   VIEW_IDS.forEach(function (id) { views[id] = document.getElementById(id); });
@@ -7281,28 +7392,37 @@
 </script>
 <!-- ==ADMIN_BLOCK_END== -->
 <script>
-/* v2: 질문 예시 칩 → 상담 안내 모달(문자 본문 미리 채움·카톡 채널 연결·질문 복사)
+/* v2: 질문 예시 칩 → 상담 안내 모달(질문 + 의뢰인 기재 양식을 문자 본문에 미리 채움·카톡 채널 연결·복사)
+   매수 칩은 의뢰인 성명/전화번호/의뢰 내용, 매도 칩은 의뢰 물건 종류/희망가격/기타 내용 양식을 붙인다.
    FAQ 아코디언은 한 번에 하나만 열린다. */
 (function () {
   "use strict";
   var SMS_NUMBER = "010-9115-3476";
   var KAKAO_URL = "https://pf.kakao.com/_qPCkX";
+  /* 질문 아래에 바로 이어 적을 의뢰인 기재 양식 (매수 / 매도) */
+  var BUY_FORM = "의뢰인 성명:\n전화번호:\n의뢰 내용:";
+  var SELL_FORM = "의뢰인 성명:\n전화번호:\n의뢰 물건 종류:\n희망가격:\n기타 내용:";
   var qEl = document.getElementById("askQuestion");
   var smsEl = document.getElementById("askSms");
   var kakaoEl = document.getElementById("askKakao");
   var copyBtn = document.getElementById("askCopy");
   var copyLabel = document.getElementById("askCopyLabel");
   var copyTimer = null;
-  var currentQ = "";
+  var currentText = "";
 
   function setCopyLabel(t) { if (copyLabel) copyLabel.textContent = t; }
 
+  function composeOrderText(question, kind) {
+    return question + "\n\n" + (kind === "sell" ? SELL_FORM : BUY_FORM);
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll(".ask-chip"), function (btn) {
     btn.addEventListener("click", function () {
-      currentQ = btn.getAttribute("data-question") || "";
-      if (!currentQ) return;
-      if (qEl) qEl.textContent = currentQ;
-      if (smsEl) smsEl.setAttribute("href", "sms:" + SMS_NUMBER + "?body=" + encodeURIComponent(currentQ));
+      var question = btn.getAttribute("data-question") || "";
+      if (!question) return;
+      currentText = composeOrderText(question, btn.getAttribute("data-template") || "buy");
+      if (qEl) qEl.textContent = currentText;
+      if (smsEl) smsEl.setAttribute("href", "sms:" + SMS_NUMBER + "?body=" + encodeURIComponent(currentText));
       if (kakaoEl) kakaoEl.setAttribute("href", KAKAO_URL);
       setCopyLabel("질문 복사");
     });
@@ -7328,7 +7448,7 @@
 
   if (copyBtn) {
     copyBtn.addEventListener("click", function () {
-      var text = currentQ || (qEl ? qEl.textContent : "");
+      var text = currentText || (qEl ? qEl.textContent : "");
       if (!text) return;
       var done = function (ok) {
         setCopyLabel(ok ? "복사했습니다 ✓" : "복사가 되지 않았습니다");
